@@ -11,7 +11,7 @@ Read this first when resuming. Order of work: finish and commit RFX-mod, then bu
 
 ## Not done
 
-- Research notes: `docs/research-machine.md` and `docs/research-coils.md` here, `docs/research.md` in ZETA.
+- Research is complete in `docs/`. The coil table was recomputed from the source data file and matches.
 - `data.js` and `machine.js` are still the WEST example, so the page does not run yet.
 - Still WEST in `index.html`: the title, the tab icon, the header drawing and the heading.
 - Checks, README, AGENTS, hub entry and renders.
