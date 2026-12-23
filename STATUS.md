@@ -4,11 +4,17 @@ Date: 2026-12-23. This file is for whoever continues the work.
 
 ## Done
 
-- Research notes in `docs/`, geometry in `machine.js`, sourced data in `data.js`, viewer in `index.html`. The page runs.
+- Page, data, checks, README, AGENTS, packed file `RFX-mod.html`, hub entry and hub pictures.
+- An independent source review. Its 13 corrections are in the page and in the research notes.
+
+## Last check counts
+
 - Data check in release mode: 10 sections passed, 0 warnings, 0 failures.
-- `checks/` rewritten for RFX-mod. Smoke suite: 197 PASS, 0 FAIL.
+- Smoke: 199 PASS, 0 FAIL. Full gate, four themes: 2604 PASS, 0 FAIL in 47 scenarios, no exemptions. Offline: 70 PASS, 0 FAIL.
+- `checks/gate/layout.js` differs from the skill's copy: a control cut by the edge of a scrolled panel is scrolled into view before the pointer test.
 
 ## Left
 
-- Quick gate, screenshots in four themes, full gate matrix, packed file, offline suite.
-- README.md and AGENTS.md.
+- A second review of the running page for bugs.
+- Not tested: Firefox, Safari, a real phone, voice and hand input.
+- The user decides about a GitHub repository, publishing and the hub.

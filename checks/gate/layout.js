@@ -66,6 +66,18 @@ async function checkLayout(state, o = {}) {
         window.scrollTo({ top: start, behavior: 'instant' });
       }
     } else hit = document.elementFromPoint(cx, cy);
+    // The same rounding happens at the edge of a scrolled panel: test the whole control in the middle of its panel.
+    const panel = (() => { for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) return p; })();
+    if (panel && hit && !(hit === e || e.contains(hit) || hit.contains(e)) && (r.bottom > R(panel).bottom || r.top < R(panel).top)) {
+      const start = panel.scrollTop, p = R(panel);
+      try {
+        panel.scrollTo({ top: start + r.top + r.height / 2 - (p.top + p.bottom) / 2, behavior: 'instant' });
+        const rect = R(e);
+        hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      } finally {
+        panel.scrollTo({ top: start, behavior: 'instant' });
+      }
+    }
     if (!hit || !(hit === e || e.contains(hit) || hit.contains(e))) blocked.push(`${nameOf(e)} under ${hit ? nameOf(hit) : 'nothing'}`);
     // Compare the on-screen portion. The rest of a scrolled row is clipped by its parent.
     visible.push([e, {left: Math.max(r.left,box.left),right: Math.min(r.right,box.right),

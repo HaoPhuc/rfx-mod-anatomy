@@ -1,0 +1,68 @@
+{
+  "note": "For the hub session. The study is local: href is the path the hub's sync would use, and repo stays null until the owner decides. The topology 'pinch' is new to the hub and shared with ZETA. Take the next free study number for code.",
+  "accent": "#f2795c",
+  "keyFigure": ["192", "saddle coils"],
+  "lawson": {
+    "label": "RFX-mod 24063",
+    "date": "2008",
+    "projected": false,
+    "ionTemperature_keV": 1.0,
+    "ionDensity_m3": 3e19,
+    "confinementTime_s": 0.0025,
+    "nTau_m3s": 7.5e16,
+    "tripleProduct_keVm3s": 7.5e16,
+    "source": "S. E. Wurzel and S. C. Hsu, Progress toward fusion energy breakeven and gain as measured against the Lawson criterion, arXiv:2105.10954, Table VII, PDF page 24",
+    "url": "https://arxiv.org/pdf/2105.10954#page=24",
+    "note": "An estimate. The survey took ion temperature and ion density from the electrons. The original paper (Valisa et al., 2008) calls 2.5 ms an electron confinement time and does not tie it to this shot."
+  },
+  "families": [
+    {
+      "code": "Study 0N",
+      "name": "Reversed-Field Pinch",
+      "deviceName": "RFX-mod",
+      "topology": "pinch",
+      "fieldTag": "Self-reversed field · Helical core",
+      "accent": "#f2795c",
+      "keyFigure": ["192", "saddle coils"],
+      "hero": "/heroes/hero-rfx-mod-cutaway.webp",
+      "heroSmall": "/heroes/hero-rfx-mod-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-rfx-mod-cutaway-240.webp",
+      "heroAlt": "RFX-mod cut open in steps to show the pink plasma ring, graphite tiles, vessel, copper shell, steel structure and saddle coils inside copper coil hoops",
+      "heroCaption": "RFX-mod · Reversed-field pinch",
+      "status": "Local study",
+      "live": false,
+      "external": false,
+      "href": "/devices/rfx-mod/index.html",
+      "actionLabel": "Open 3D study",
+      "summary": "Reversed-field pinch in Padova that carried up to 2 MA. Its own current makes most of its magnetic field, and 192 saddle coils correct the edge by feedback. The cutaway opens the wall layer by layer. Toroidal coil sizes are schematic."
+    }
+  ],
+  "devices": [
+    {
+      "id": "rfx-mod",
+      "name": "RFX-mod",
+      "kind": "Reversed-field pinch",
+      "topology": "pinch",
+      "status": "available",
+      "description": "Anatomy of RFX-mod in Padova, Italy, as it ran from 2004 to 2016. Open the stepped cutaway to see tiles, vessel, copper shell, steel structure and saddle coils, take a toroidal coil apart, and follow the guide from field reversal to the Lawson chart. Every value carries its source. Reference only.",
+      "repo": null,
+      "ref": "main",
+      "entry": "index.html",
+      "exclude": ["README.md", "AGENTS.md", "STATUS.md", "RFX-mod.html", "checks", "hub", "docs", "out", "private", ".gitignore", ".gitattributes"],
+      "thumb": "/heroes/rfx-mod-cutaway.webp",
+      "thumbLabel": "RFX-mod cutaway showing the plasma ring and the wall layers around it",
+      "views": {
+        "cutaway": { "src": "/heroes/rfx-mod-cutaway.webp", "label": "Cutaway", "caption": "The front opened in steps, from the coils down to the plasma." },
+        "exploded": { "src": "/heroes/rfx-mod-exploded.webp", "fit": "whole", "label": "Exploded", "caption": "Coil systems and steel structure lifted away from the shell, vessel and tiles." },
+        "detail": { "src": "/heroes/rfx-mod-saddle.webp", "label": "Saddle coils", "caption": "The net of 192 saddle coils that corrects the field at the plasma edge." }
+      },
+      "specs": [
+        ["Major / minor radius", "2 m / 0.459 m"],
+        ["Plasma current", "2 MA"],
+        ["Active control", "192 saddle coils"],
+        ["Copper shell", "3 mm thick"]
+      ],
+      "links": []
+    }
+  ]
+}

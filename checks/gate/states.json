@@ -1,0 +1,1 @@
+{"home":"","cut":"A.setMode('cut')","explode":"A.setMode('explode')","inspect":"A.setMode('full');A.inspect('saddle')","apart":"A.endInspect();A.inspect('tf');A.setApart(true)","guide":"A.endInspect();A.select(null);document.getElementById('tRun').click()"}

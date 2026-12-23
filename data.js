@@ -81,6 +81,7 @@
     ['Coils','192',['S3','S4']],['Layout','48 round the ring × 4 = 192',d],['Turns per coil','60',['S2','S3']],['Current','400 A',['S3','S4']],['Voltage','650 V','S4'],
     ['Strength','60 × 400 A = 24 kA-turn',d],['Steady field at the plasma edge','50 mT','S4'],['Amplifier response','under 1 ms','S4'],['Minor radius','0.581 m','S4'],['Radius in a later paper','0.6 m','S26']
   ],'Each set holds the four coils at one place on the ring. Coil centres sit every 7.5° along the ring and every 90° around it. The model draws each winding as one band without separate turns.','spec');
+  PARTS[PARTS.length-1].tally=['×192','48 sets of 4']; // one drawn piece is a set of four coils
   const coil=(sub,at,extra)=>sheet('saddle',sub,[['Centre angle',at,'S4'],['Section, RFX-mod2 file','12 × 24 mm','S21'],['Span along the ring','360° ÷ 48 = 7.5°',d],['Span around it','360° ÷ 4 = 90°',d]],extra);
   coil('Outboard coil','0°','The widest of the four, because the torus is longest on this side.');
   coil('Top coil','90°','Its straight sides narrow towards the central axis.');

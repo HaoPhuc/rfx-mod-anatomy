@@ -1,70 +1,95 @@
-# Workbench example in the fusion-machine-anatomy skill
+# RFX-mod · Interactive anatomy
 
-Open **index.html** directly. To create **WEST.html** run `node checks/pack.mjs` before the offline test. This is the WEST example. See [the adaptation guide](../../references/spm1-workspace.md) before using it for another device.
+An offline 3D study of RFX-mod, the reversed-field pinch in Padova, Italy, as it ran from 2004 to 2016. Open **index.html** in a browser with WebGL. Keep the CSS files, `vendor/`, `data.js` and `machine.js` beside it. **RFX-mod.html** is the same page in one file. Create it with `node checks/pack.mjs`.
 
-# WEST Tokamak · Phase 2
+Nothing has to be installed. Links to sources need internet access. Hand input loads MediaPipe on demand and uses the camera locally. Voice input uses the speech service of the browser, which may send audio off the device. Both start only when you switch them on.
 
-An offline study model of WEST at CEA Cadarache, France. Open **index.html** in a WebGL-enabled browser, keeping the CSS files, `vendor/`, `data.js` and `machine.js` beside it. **WEST.html** contains the same viewer in one portable file. No package install, account, network or server is needed to explore. Published source links need internet access. Optional hand input loads MediaPipe on demand and uses your camera locally. Voice uses the browser speech service, which may send audio off-device. Both require explicit activation. Typed commands work offline.
+Reference only. This model explains how the machine is built up. It is not a construction drawing and gives no operating or maintenance instructions.
 
-The workspace follows MinimaK SPM1 with Colour, Greyscale, Blueprint and Hologram. Use the cube menu to change the appearance. Start with the assembled machine. **Cutaway** opens the front. **Run guide** follows the heat path. **Divertor example** jumps directly to a plasma-facing unit. **Install** contains only illustrative reference views of the lower target and ports. **Documentation** downloads the tagged study reference as HTML.
+## What to look at
 
-Reference only. This schematic identifies subsystems. It cannot establish as-built dimensions, tolerances, operating limits, assembly steps or maintenance procedures.
-
-## Explore the lower target
-
-1. Choose **Cutaway** and switch off **Plasma**. Select **Lower divertor** in the list or pick a visible sector. Choose **Inspect component**.
-2. Select a sector or use the arrows. **Take apart** separates the cooled target, attachments and support plate. The small arrows beside All show the illustrative sequence.
-3. Choose **Inside a PFU** or click a row in the focused sector. Pick any of the 38 plasma-facing units from the selector. The section opens successive layers along the tube. The tungsten, soft copper and CuCrZr tube stay bonded. Select the twisted insert to read its sheet.
-4. Esc returns one level at a time. Done leaves inspection. Choose **All components** to return to the search list. A retained sheet stays with its component until closed with ×.
+1. **Cutaway** opens the front in steps. Each layer is cut a little further than the one outside it, so you see coils, saddle coils, steel structure, copper shell, vessel, tiles and plasma in one view.
+2. **Look at the wall layers** in the header goes to the face where all layers end on one plane.
+3. **Run guide** explains the pinch, the field reversal, the wall layers, feedback control, the helical state, tokamak pulses and RFX-mod2. It ends with the machine's place on a Lawson chart.
+4. Choose **Toroidal field coils**, then **Take apart**, to open one coil at its midplane joint.
 
 ## Controls
 
 | Action | Mouse, touch or keyboard |
 | --- | --- |
-| Orbit | Drag, or focus the canvas and press the arrow keys |
-| Pan | Right-drag, Shift-drag or Shift with arrows |
-| Zoom | Wheel, pinch or + and − |
-| Frame | Home icon or 0 |
-| Find and inspect | / to search, select then I, double-click, or the arrow in the list |
-| Vacuum vessel | H or the eye beside Cutaway hides or restores the wall without moving the camera. Shared links remember this setting. |
+| Orbit | Drag, or focus the picture and press the arrow keys |
+| Pan | Right-drag, Shift-drag, or Shift with the arrow keys |
+| Zoom | Wheel, pinch, or + and − |
+| Home view | Home icon or 0 |
+| Find a part, value or source | / |
+| Inspect | Double-click, the arrow in the list, or select and press I |
+| Cutaway | C |
+| Explode, and its spread | E, then [ and ] |
 | Plasma | P in Cutaway |
-| Explode and spread | E and [ or ] |
-| Cycle pieces | Comma and period |
-| Ghost other parts | G |
-| Take apart | T for the lower target or illustrative ports |
-| Follow a connection | Use the link in the record. Backspace returns to the previous inspection |
-| Share | Copy link. Local file links work on machines with the same path. For web links serve the static files together |
-| Phone | Scroll down for the record. Diagram returns to the same view |
+| Vacuum vessel | H, or the eye beside Cutaway |
+| Next and previous piece | Period and comma |
+| Ghost the other parts | G |
+| Take apart | T, for the toroidal field coils |
+| Go back one level | Esc, and Backspace after following a connection |
+| Share the view | Copy link |
 
-## What the sources establish
+The cube menu changes the appearance: Colour, Greyscale, Blueprint or Hologram.
 
-The model represents the 2021 full tungsten lower target. [CEA’s installation report](https://irfm.cea.fr/2021/09/west-s-habille-en-monobloc/) gives 456 units with 35 monoblocks each. The 12 sectors and 38 units per sector follow [the WEST research plan](https://irfm.cea.fr/wp-content/uploads/2024/12/WEST_research_plan_v1_2015_02-1.pdf#page=107). Earlier test articles have a different projected total. The sheet distinguishes the qualification dimensions from the tapered drawing.
+## Evidence
 
-Open Sources for the complete ledger and omissions. Select a published tag to open the corresponding document. Derived values include their arithmetic. Assumed values describe this drawing. Awaiting owner data denotes a gap. The plasma is a representative boundary, not a discharge simulation. Azimuths increase counterclockwise from the drawing’s +X axis viewed from above. They do not identify survey datums or official sector numbers.
+Every value has a tag. A source number (S1, S2, …) opens the document. **Derived** values show their arithmetic. **Assumed** values are drawing choices. **Awaiting a source** means no opened document gives the value. The source list is in `data.js` and under **Sources** on the page. The research notes with quoted phrases are in `docs/`.
 
-The exterior is opened for study. The central stack, four external copper bands, six port assemblies, interfaces and mounting details are illustrative. Shields, iron return limbs, diagnostics and most plant services are omitted. The sector view uses simple outer surfaces. The single-unit view replaces these with bored solids and a longitudinal cutaway. Colours identify parts.
+| Drawn from published numbers | Schematic |
+| --- | --- |
+| Plasma radii (2 m and 0.459 m) | Plasma colour, offset and width of the helix |
+| Vessel radii and wall thickness | Solid wall in place of the honeycomb structure |
+| Shell thickness, radius, 23° overlap and 2 mm insulation | Where the shell gaps lie |
+| Structure thickness and outer radius | Groove shape, skin and pad thickness, where the structure is split |
+| 192 saddle coils: centres, radius, section | One band in place of 60 turns |
+| 40 magnetising and 16 field shaping coils: position, section, turns | Supports, leads and joints (not drawn) |
+| 48 toroidal coils in two halves | Their radii, width and belts |
+| 2016 tiles in total | Layout of 72 rings of 28, tile thickness |
 
-## Maintain the model
+Points to know when you use a number:
 
-- `data.js` holds the evidence, sources, part records, glossary, connections and sheets.
-- `MACHINE_DOCS.VESSEL_VIEW` in `data.js` names the enclosure parts. Use `{ label: 'Outer vessel', parts: ['outerVessel'] }` for a drawn cryostat with that ID. Use `null` if no enclosure is drawn. This example labels the vacuum vessel because the cryostat is omitted.
-- `machine.js` builds the geometry in centimetres, with Z up. Angle and dimensional approximations are identified in the code and records.
-- `index.html` owns the camera, ink and lighting passes, interactions, links and window.__app.
-- For a new device, replace the header SVG (`.coil-mark`), embedded tab icon and overview (`magnetDrawing` and its SVG viewBox). Adapt the artwork checks in `checks/west.js` and `checks/workspace.js` to the new geometry.
-- The WEST example draws an illustrative pink edge with extra light near the lower divertor. For a different machine, follow the [plasma appearance guide](../../references/rendering.md#plasma-appearance). Adapt `plasmaMaterial()` and the WEST-specific pixel checks in `checks/plasma.js` together.
-- `workspace.css` supplies the MinimaK layout. `west.css` adapts its inspector and technical sheets. `fonts.css` embeds Archivo and Red Hat Mono with their OFL licences.
-- `vendor/` contains Three.js r160 and the MIT licence.
-- `node checks/pack.mjs` regenerates the portable copy from the source files.
+- **Poloidal coil positions** come from one source, the input file of a public physics model. It is not an engineering drawing. The turn totals and the largest diameters agree with the abstracts of the 1989 design papers.
+- **Saddle coil section** comes from the RFX-mod2 file of that model. RFX-mod2 keeps the same coils.
+- **Tile count and toroidal coil layout** come from papers on the original RFX.
+- **Lawson point:** the survey used here took the ion temperature from the electrons. The original paper calls 2.5 ms an electron confinement time and does not tie it to this shot. Treat the point as an estimate.
 
-### Check locally
+## Open data gaps
 
-Use Node 18 or newer and Chrome, Chromium or Edge. Run one suite at a time without editing the files during a run. In PowerShell 7 or a POSIX shell, run the following from the project folder. Use UTF-8 output for the gate JSON.
+- Size, conductor, turns and current of the toroidal field coils, and whether RFX-mod kept the steel belts.
+- Skin thickness of the vessel wall, number and size of its ports.
+- Tile size, thickness and layout.
+- Bearing structure, coil supports, busbars, total mass and height.
+- A measured ion temperature, and one discharge with density, temperature and global confinement time together.
+- Colour of the plasma light.
+
+## Files
+
+| File | Content |
+| --- | --- |
+| `data.js` | Sources, values, part records, guide, chart, glossary, omissions |
+| `machine.js` | Geometry in centimetres, Z up |
+| `index.html` | Viewer: camera, drawing passes, interaction, links, test API `window.__app` |
+| `workspace.css`, `device.css`, `fonts.css` | Layout, adaptations, embedded Archivo and Red Hat Mono (OFL) |
+| `vendor/` | Three.js r160 with its MIT licence |
+| `checks/` | Data check, browser checks, packer |
+| `hub/` | Entry and transparent pictures for the Fusion Anatomy Hub |
+| `docs/` | Research notes |
+
+## Checks
+
+You need Node 22 or newer and Chrome, Chromium or Edge. Run one browser suite at a time and do not edit files during a run.
 
 ```sh
 node checks/check-data.mjs data.js --cite-file index.html --release
 node checks/check.mjs . checks/smoke.json out/smoke
-node checks/gate/matrix.mjs --themes lab,greyscale,blueprint,dark --states "home;cut:A.setMode('cut');plasma:A.inspect('plasma');inspect:A.inspect('lower');apart:A.setApart(true);unit:A.setUnit(19)" --links "#part=lower&piece=sector-at-300&unit=19&sheets=cooling-tube;#part=ports&apart=1&step=2;#hide=vessel&cut=0&theme=dark" > out/gate.json
+node checks/gate/matrix.mjs --states checks/gate/states.json --links "#part=saddle&apart=1;#part=tf&apart=1&step=2;#hide=vessel&cut=0&theme=dark;#explode=1" > out/gate.json
 node checks/check.mjs . out/gate.json out/gate
 node checks/pack.mjs
 node checks/check.mjs . checks/offline.json out/offline
 ```
+
+Add `--quick` to the matrix command for a short run. In Windows PowerShell 5.1, write the matrix output with `| Out-File -Encoding ascii out/gate.json`. `node hub/render.mjs` makes the hub pictures again. It also needs Python with Pillow.

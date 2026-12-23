@@ -1337,10 +1337,10 @@ function renderList(){
    const b=el('li','ti'),name=el('span','name'),n=piecesOf.get(p.id).length;
    b.dataset.part=p.id;b.tabIndex=0;b.setAttribute('aria-selected',state.select===p.id);
    b.classList.toggle('muted-row',hiddenParts.has(p.id));
-   name.append(el('span','n',String(DOCS.PARTS.indexOf(p)+1).padStart(2,'0')),el('span','nm',p.name),el('span','cnt','×'+n));
+   name.append(el('span','n',String(DOCS.PARTS.indexOf(p)+1).padStart(2,'0')),el('span','nm',p.name),el('span','cnt',p.tally?p.tally[0]:'×'+n));
    const facts=el('span','facts'),basis=el('span','basis '+p.basis);
    basis.title=p.basis==='spec'?'Based on published parameters':'Illustrative geometry';
-   facts.append(basis,n+' '+(n===1?'piece':'pieces'));
+   facts.append(basis,p.tally?p.tally[1]:n+' '+(n===1?'piece':'pieces'));
    const go=el('button','go');go.setAttribute('aria-label','Inspect '+p.name);
    go.innerHTML='<svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>';
    go.onclick=e=>{e.stopPropagation();inspect(p.id);collapsePanel()};
@@ -1664,7 +1664,7 @@ function renderRecord() {
   head.append(backList);
   const tile=el('div','rec-head part-tile'),title=el('div'),num=DOCS.PARTS.indexOf(p)+1,meta=el('div','part-no');
   meta.append(el('b','',String(num).padStart(2,'0')),' · '+DOCS.GROUPS.find(g=>g.id===p.group).name+' · part '+num+' of '+DOCS.PARTS.length);
-  title.append(meta,el('h2','',p.name+(n>1?' ×'+n:'')));tile.append(thumb(p),title);head.append(tile);
+  title.append(meta,el('h2','',p.name+(p.tally?' '+p.tally[0]:n>1?' ×'+n:'')));tile.append(thumb(p),title);head.append(tile);
   if (iso.focus) head.append(el('p', 'chip', iso.focus.userData.label));
   box.append(head);
   const basisNote=el('p','sourceNote','Drawn from '+(p.basis==='spec'?'published parameters':'public descriptions with schematic dimensions')+'.');
