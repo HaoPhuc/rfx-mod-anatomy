@@ -48,8 +48,8 @@ Tags: **[S]** stated in the source. **[D]** derived here by arithmetic from stat
 | coverage | whole torus surface [S] | C1 p1-2 | coils cover all of the shell's outer surface | high |
 | span of one coil | 7.5 deg toroidal, 90 deg poloidal [D] | from C1 p2 | centres at multiples of pi/24 and pi/2 | high for pitch; winding width eats slightly into it |
 | poloidal centres | 0, 90, 180, 270 deg [S] | C1 p2 | centre angles i x pi/2, i = 0 to 3 | high; C5 agrees, its toroidal legs sit at 45, 135, 225, 315 deg |
-| minor radius | 0.581 m [S] | C1 p2 | radius given with the coil centre coordinates | high. C5 outlines give 0.5755 to 0.588 m, middle 0.5815 [D]. C17 p4 gives 0.5815 m; C8 p3 gives 0.5815 m for the structure carrying the coils. **Conflict:** C7 p1 says on the structure's outer surface at 0.6 m |
-| conductor section | about 12 mm radial x 24 mm wide [D] | C5 | outline corners of the RFX-mod2 sections | medium, model outline |
+| minor radius | 0.581 m [S] | C1 p2 | radius given with the coil centre coordinates | high. C5 outlines give 0.5755 to 0.588 m, corners of a 12 x 24 mm box, faces 0.5755 and 0.5875 m, middle 0.5815 [D]. C17 p4 gives 0.5815 m; C8 p3 gives 0.5815 m for the structure carrying the coils. **Conflict:** C7 p1 says on the structure's outer surface at 0.6 m |
+| conductor section | 12 mm radial x 24 mm wide [D] | C5 | outline corners of the RFX-mod2 sections | medium, model outline |
 | turns | 60, copper [S] | C2 p3; C17 p31; C5 turns file | 60 copper turns | high, three sources |
 | nominal / peak current | 400 A [S] | C2 p3 (nominal); C1 p3 Table I (peak) | same number, different label | high; first runs were limited to 200 A (C11 p7) |
 | voltage | 650 V [S] | C1 p3 Table I; C2 p3 | rating | high |
@@ -69,11 +69,11 @@ Tags: **[S]** stated in the source. **[D]** derived here by arithmetic from stat
 | number | 48 coils [S] | C15 abstract | winding made of 48 coils, connectable in many series/parallel ways | high for original RFX. For RFX-mod, no opened text repeats the 48; keeping the same winding is inferred |
 | coils per sector | 4 [D] | C15 with C1 p4 | 48 coils / 12 sectors | medium |
 | toroidal pitch | 7.5 deg [D] | C15; agrees with C2 p3 | 360 / 48; matches the saddle coil pitch | high |
-| construction | each coil is two identical halves joined at the midplane, held by stainless steel belts [S] | C15 abstract | demountable for maintenance | high for original RFX. There the halves sat in grooves of an aluminium shell, which RFX-mod replaced |
+| construction | each coil is two identical halves connected by demountable joints at the midplane [S] | C15 abstract | demountable for maintenance | high for original RFX. There stainless steel belts took the expansion forces and kept the halves in grooves of an aluminium shell. RFX-mod removed that shell, so belts on RFX-mod are unconfirmed |
 | field on axis in tokamak runs | 0.55 T, typical [S] | C17 p31 | on-axis toroidal field for RFX-mod tokamak shots | high; an operating value, **not** the maximum rating |
 | sectors | 12, fed independently [S] | C1 p4; C2 p2 | winding split in 12; 12 separately fed groups | high |
-| converters | 12 dc/ac, 3 kV and 6 kA, pulsed [S] | C9 | 0.5 s on per 10 min cycle | high for the supply; this is not the coil current rating |
-| breakers | 14 static breakers, 4 kV and 16 kA [S] | C9 | rated 128 MA2s | high |
+| converters | 12 dc/ac, 3 kV and 6 kA, pulsed [S] | C9 | 0.5 s on per 10 min cycle | **not used on the page:** C9 now answers 401, so this could not be checked again |
+| breakers | 14 static breakers, 4 kV and 16 kA [S] | C9 | rated 128 MA2s | not used, as above |
 | position | outside the support structure and the saddle coils [S] | C2 p3 | saddle legs lie immediately under them | high |
 | radial room | between r = 0.600 m and about r = 0.674 m on the outboard side [D] | C5 | structure outer radius; nearest corner of a field shaping coil | medium. This is a bound on the envelope, **not** a coil radius |
 | shape | circular rings around the torus, with block-like joints near the midplane [F] | C6 drawing | drawing only | low for detail |
@@ -167,7 +167,7 @@ M17 to M20 sit side by side and look like one large ring at R about 4.04 m, abov
 |---|---|---|
 | coil centre radius | r = 0.581 m | stated, C1 p2 |
 | centres | poloidal 0, 90, 180, 270 deg; toroidal every 7.5 deg | stated as formulas, C1 p2 |
-| toroidal legs | r = 0.5755 to 0.588 m, about 2.4 deg wide each; two neighbouring coils' legs touch at 45, 135, 225, 315 deg | calculated from the 8 outlines in C5 (RFX-mod2 file) |
+| toroidal legs | r = 0.5755 to 0.5875 m between the faces (0.588 m is a corner), about 2.4 deg wide each; two neighbouring coils' legs touch at 45, 135, 225, 315 deg | calculated from the 8 outlines in C5 (RFX-mod2 file) |
 | leg centre in R,Z | (2.411, 0.411), (1.589, 0.411) and mirror images | centre of each double leg, C5 `tmp_RFX.geo` (RFX-mod) |
 
 ### Toroidal field winding

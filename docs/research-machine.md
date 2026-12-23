@@ -67,8 +67,8 @@ Research date: 22 December 2026. Page numbers are PDF pages. "Opened" means the 
 | Quantity | Value | Source | Supporting phrase | Confidence / conflict |
 |---|---|---|---|---|
 | Material | Inconel 625 | M9; M10; M15; M28 p46 | "toroidal vacuum vessel (Inconel 625, Rmajor = 2.0 m" | High. M28 p49 calls it a "stainless steel vacuum vessel" once, against its own p46 and p49; treated as a slip |
-| Overall wall thickness | 30 mm | M9 | "rminor = 0.5 m, thickness = 30 mm" | High as an envelope. M9 does not say how the 30 mm is built up |
-| Minor radius, 1990 paper | 0.475 m | M10 | "a minor radius of 0.475 m" | The three radii agree if 0.475 is the inner face: 0.475 + 0.030 = 0.505, middle 0.490 (*derived*; no source labels 0.475 "inner") |
+| Overall wall thickness | 30 mm | M9 | "rminor = 0.5 m, thickness = 30 mm" | High as an envelope. Puiatti et al., IAEA FEC 2016, EX/P5-23, p3: "Inconel vessel with a honeycomb structure", 3.0 cm (https://conferences.iaea.org/event/98/contributions/12310/attachments/6618/8013/2016_IAEA_paper_puiatti_2.pdf) |
+| Minor radius, 1990 paper | 0.475 m | M10 | "a minor radius of 0.475 m" | The three radii agree if 0.475 is the inner face: 0.475 + 0.030 = 0.505, middle 0.490 (*derived*; no source labels 0.475 "inner"; the coil notes' C7 p1 puts the outer surface at 0.505 m) |
 | Minor radius, average | 0.490 m | M7 p3; M8 p24 | "average radius rv=0.49m" | High |
 | Minor radius, rounded | 0.5 m | M9 | above | Rounded or outer |
 | Magnetic time constant | about 3 ms | M7 p3; M8 p24 | "small time-constant (3ms) inconel vacuum vessel" | High |
@@ -86,7 +86,7 @@ Research date: 22 December 2026. Page numbers are PDF pages. "Opened" means the 
 | Tile width | smaller than the larger port holes | M30 | "less than the diameter of the larger port holes" | Limit only. M18 gives 150 mm openings, so under 150 mm (*derived*) |
 | Tiles changed for RFX-mod | thinner, with reduced leading-edge heating | M1 p3; M2 p2 | "by reducing the thickness of the graphite tiles" | High; no figure in mm |
 | Space between plasma edge and vessel | 16 mm (*derived*, 0.475 - 0.459) | M10, M7 | - | An upper guide to tile plus mounting height, not a tile thickness |
-| Peak power load | up to 40 MW/m2 | M3 | "local power deposition up to 40 MW/m2 on the first wall graphite tiles" | High |
+| Peak power load | up to 40 MW/m2 | M3 | "local power deposition up to 40 MW/m2 on the first wall graphite tiles" | High. A local peak from locked modes, not an average |
 
 ### Stabilising shell
 
@@ -180,7 +180,7 @@ I found no CC BY notice on these figures, so treat them all as reference only.
 ## 4. Gaps
 
 Not found in any document I could open:
-- Vessel build-up: skins, core, number of rings or wedges. Search excerpts attributed to the 1995 "Plasma System of RFX" abstract mention a sandwich structure with 72 solid poloidal rings. The repository refused access, so this is a lead only.
+- Vessel build-up beyond "honeycomb structure": skins, core, number of rings or wedges. Search excerpts attributed to the 1995 "Plasma System of RFX" abstract mention a sandwich structure with 72 solid poloidal rings. The repository refused access, so this is a lead only.
 - Vessel electrical resistance, skin thicknesses, and baking temperature.
 - Ports on RFX-mod: count and sizes. "Approximately 150 ports" (M14) is RFX-mod2; the 150 mm access openings (M18) are described for RFX-mod2 too.
 - Tile size, thickness, and split into toroidal and poloidal arrays (72 x 28 gives 2016 but is unsourced).
@@ -213,4 +213,4 @@ Access limits: the CNR IRIS, Padova, Milano-Bicocca, ENEA, EPFL and Trieste repo
 
 **RFX-mod2 changes.** The Inconel vessel is removed. The steel support structure is made vacuum tight (VTSS). The copper shell moves into the vacuum, is coated with 0.2 mm alumina (M12 gives 220 micrometres) and carries the tiles on 72 Torlon rings (M11). Two overlapped poloidal gaps replace the single one (M11). New tiles use graphite of up to about 165 W/m/K (M25).
 
-**Latest status I could open.** The newest dated page on the assembly is the workshop abstract of 25 March 2026 (M17). I found no report of a first plasma in RFX-mod2.
+**Latest status I could open.** The newest dated page is the manipulator article of 21 May 2026 (M18), after the workshop abstract of 25 March 2026 (M17). I found no report of a first plasma in RFX-mod2.

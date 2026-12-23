@@ -28,10 +28,10 @@
     R:200, // S1, S2
     plasma:{R:200,a:45.9,glow:{edge:'#f6509e',core:'#ffd6ea'},helix:{n:7,off:.35,r:.4,light:.9}}, // a S1; mode numbers S1; the rest assumed
     tiles:{r0:46.2,r1:47.3,rings:72,per:28,gap:.35}, // 2016 in all S8; 72 x 28 assumed
-    vessel:{r0:47.5,r1:50.5}, // 0.475 m S8, 30 mm S7
+    vessel:{r0:47.5,r1:50.5}, // outer face S26, 30 mm S7 and S24, 0.475 m S8
     shell:{r0:51.25,r1:51.55,insulation:.2,overlap:23,gapAt:303.5}, // S2, S3; the place of the gap is assumed
     structure:{r0:55.3,skin:57.3,r1:60,gapAt:26.25}, // 47 mm S7, outer radius S21; skin and gap places assumed
-    saddle:{n:48,r0:57.55,r1:58.8,w:2.4}, // count and centres S4; section S21
+    saddle:{n:48,r0:57.55,r1:58.75,w:2.4}, // count and centres S4; 12 x 24 mm section S21, RFX-mod2 file
     tf:{n:48,r0:60.6,r1:66.5,belt:67,w:10}, // count and halves S22; radii and width assumed
     magnetising:MAGNETISING, shaping:SHAPING,
     cut:{end:END,hoops:195,tf:195,saddle:206.25,structure:221.25,shell:240,vessel:255,tiles:271.25},
@@ -193,7 +193,7 @@
       for(const {sub,exo,g} of loops)add(pc,g,'teal',{sub,exo});
     }
 
-    // Toroidal field coils: two halves that meet at the midplane, held by belts.
+    // Toroidal field coils: two halves that meet at the midplane, with assumed belts.
     const B=D.tf,upright=g=>g.rotateX(Math.PI/2).translate(R,0,0);
     const bevel=(a,b,w,c)=>[[a+c,-w/2],[b-c,-w/2],[b,-w/2+c],[b,w/2-c],[b-c,w/2],[a+c,w/2],[a,w/2-c],[a,-w/2+c]];
     const halfTurn=s=>upright(arc(bevel(B.r0,B.r1,B.w,.6),s>0?180.35:.35,179.3,36));
