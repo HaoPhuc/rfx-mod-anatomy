@@ -1123,12 +1123,13 @@ function stepPiece(d) {
   const i = iso.focus ? list.indexOf(iso.focus) : d > 0 ? -1 : 0;
   setFocus(list[(i + d + list.length) % list.length]);
 }
-// A part with several pieces is taken apart one piece at a time, starting with the one nearest the viewer.
+// A part with several pieces is taken apart one piece at a time, starting with the one nearest the viewer. A flat
+// piece such as a coil can ask to start some degrees to the side (UI.apartTurn), so it is not seen edge-on.
 function setApart(on) {
   if (!iso.part) return;
   if (on && !comesApart(iso.part)) { announce('Nothing on this part comes off: it is one piece, or welded'); return; }
   if (on && !iso.focus) {
-    const { dir } = basis(goal.az, goal.el);
+    const { dir } = basis(goal.az - (UI.apartTurn?.[iso.part] || 0), goal.el);
     iso.focus = piecesOf.get(iso.part).reduce((a, pc) => (pc.userData.restBox.getCenter(new V3()).dot(dir) > a.userData.restBox.getCenter(new V3()).dot(dir) ? pc : a));
     refreshPieces();
   }

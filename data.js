@@ -186,6 +186,7 @@
     },
     keyRefs:['S1','S3','S4','S13'],
     keyFigures:[['plasma','Major radius','Major radius'],['plasma','Current reached','Plasma current'],['saddle','Coils','Saddle coils'],['shell','Thickness','Copper shell']],
+    apartTurn:{tf:50},
     install:['tf'],installNote:'Reference only. The original toroidal coils came in two halves so that they could be taken off. The order shown here is illustrative and is not a work instruction.',
     materials:[['graphite','Graphite tiles'],['inconel','Inconel vessel'],['copper','Copper shell and toroidal coils'],['steel','Steel support structure'],['steel2','Steel pads and belts'],['teal','Saddle coils and insulation'],['bronze','Magnetising winding'],['copper2','Field shaping coils']],
     voiceExample:'copper shell'
