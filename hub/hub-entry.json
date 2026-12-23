@@ -44,7 +44,7 @@
       "kind": "Reversed-field pinch",
       "topology": "pinch",
       "status": "available",
-      "description": "Anatomy of RFX-mod in Padova, Italy, as it ran from 2004 to 2016. Open the stepped cutaway to see tiles, vessel, copper shell, steel structure and saddle coils, take a toroidal coil apart, and follow the guide from field reversal to the Lawson chart. Every value carries its source. Reference only.",
+      "description": "Anatomy of RFX-mod in Padova, Italy, as it ran from 2004 to 2016. Open the stepped cutaway to see tiles, vessel, copper shell, steel structure and saddle coils, take a toroidal coil apart, and follow the guide from field reversal to the Lawson chart. Every value has a source or is marked as derived, assumed or still open. Reference only.",
       "repo": null,
       "ref": "main",
       "entry": "index.html",

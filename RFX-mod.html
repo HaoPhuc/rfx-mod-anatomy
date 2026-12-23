@@ -1963,26 +1963,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .view:not(.docked) .sheets { bottom: 52px; }
     .blueprint .view:not(.docked) .sheets { bottom: 70px; }
   }
+  #printDoc { display: none; }
   @media print {
     @page { margin: 14mm 12mm; }
-    html.inst-open, html.inst-open body { height: auto !important; overflow: visible !important; background: #fff !important; }
-    html.inst-open body > :not(#instPack) { display: none !important; }
-    html.inst-open #instPack { display: block; color: #000; --ink: #000; --muted: #333; --rule: #999; --line: #000; --photo: #000; --spec: #000; --sel: #000; font-family: var(--sans); }
-    #instPack .is-sheet { break-after: page; font-size: 9pt; line-height: 1.3; }
-    #instPack .is-sheet th, #instPack .is-sheet td { padding: 2px 5px; }
-    #instPack .is-sheet h4 { margin: 9px 0 3px; }
-    #instPack .is-sheet p { margin: 3px 0; }
-    #instPack .is-head { padding-bottom: 5px; }
-    #instPack .is-facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); gap: 1px 10px; }
-    #instPack .explain { display: none; }
-    #instPack .is-foot { margin-top: 8px; padding-top: 4px; font-size: 0.85em; }
-    #instPack .is-foot ul { margin: 2px 0; }
-    #instPack .is-sheet:last-child { break-after: auto; }
-    #instPack .tw { overflow: visible; }
-    #instPack tr, #instPack .is-facts, #instPack .is-head { break-inside: avoid; }
-    #instPack thead { display: table-header-group; }
-    #instPack h4 { break-after: avoid; }
-    #instPack .await { border-style: dashed; border-color: #000; color: #000; }
+    html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
+    body > :not(#printDoc) { display: none !important; }
+    #printDoc { display: block; color: #000; --ink: #000; --muted: #333; --rule: #999; --edge: #999; --chip: #fff; font: 9.5pt/1.35 var(--sans); }
+    #printDoc * { color: #000 !important; background: none !important; }
+    #printDoc h1, #printDoc h2, #printDoc h3 { break-after: avoid; margin: 1em 0 .3em; }
+    #printDoc p { margin: .3em 0; }
+    #printDoc table { width: 100%; border-collapse: collapse; }
+    #printDoc td { padding: 2px 5px; border-bottom: 1px solid #bbb; text-align: left; vertical-align: top; }
+    #printDoc tr { break-inside: avoid; }
+    #printDoc .chip { border: 0; padding: 0; margin-left: .8em; font-size: 8pt; }
   }
 :root {
   --inset: 22px;
@@ -3125,7 +3118,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   <figure class="view" id="card">
     <div class="stage" id="stage" tabindex="0" role="application" aria-label="3D model of the machine. Drag to turn, right-drag to pan, scroll to zoom, double-click a part to inspect it on its own.">
-      <canvas id="canvas" tabindex="0" aria-describedby="viewDesc"></canvas>
+      <canvas id="canvas" tabindex="-1" aria-describedby="viewDesc"></canvas>
     </div>
     <svg class="draft" id="draft" aria-hidden="true"></svg>
     <div class="fallback" id="fallback" hidden>This figure needs WebGL. The parts list and the sources still work.</div>
@@ -3223,7 +3216,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         <select id="compFilter" aria-label="Filter by group"></select>
       </div>
       <div class="comp-scroll" id="compScroll">
-        <div class="panel-body" id="tree"><ul id="list" class="tree-root"></ul></div>
+        <div class="panel-body" id="tree"><ul id="list" class="tree-root" role="tree" aria-label="Components"></ul></div>
         <div class="doc machine-more-box" id="machineMore"></div>
       </div>
     </section>
@@ -3743,7 +3736,7 @@ function showDialog(sources){
  }else{
  for(const [title,desc] of [
  ['Explore','Drag or use arrow keys to orbit. Shift-drag or right-drag to pan. Scroll, pinch or press + and − to zoom. Press 0 to reset the view.'],
- ...(vessel ? [[vessel.label, 'Press H or use the eye beside Cutaway to hide or restore '+vessel.names+' without moving the camera.']] : []),
+ ...(vessel ? [[vessel.label, 'Press H or use the eye beside Cutaway to hide or restore the '+vessel.names[0].toLowerCase()+vessel.names.slice(1)+' without moving the camera.']] : []),
  ['Choose a component',UI.helpChoose],
  ['Separate the parts','E toggles the exploded view. In inspection use comma and period to cycle pieces and G for the ghost. Press T for a breakdown where available. Use [ and ] to adjust spread.'],
  ...UI.helpExtra,
@@ -4349,6 +4342,7 @@ const view = { az: HOME.az, el: HOME.el, zoom: 1, target: new V3() };
 const goal = { az: HOME.az, el: HOME.el, zoom: 1, target: new V3() };
 const home = { zoom: 1 };
 let glide = null, touched = false, homed = false;
+let moved = false; // the user zoomed or panned since the page last framed the view, so nothing may reframe it unasked
 function basis(az, el) {
   const a = az * DEG, e = el * DEG;
   const dir = new V3(Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)); // target to camera
@@ -4396,6 +4390,7 @@ function frameParts(list,pad){
  const {right,up,dir}=basis(goal.az,goal.el),b=bounds(list),ins=insets();
  const size=b.getSize(new V3()),c=b.getCenter(new V3());
  if(b.isEmpty())return;
+ moved=false;
  goal.zoom=clamp(2*fit.half/(pad*Math.max(size.x/Math.max(W-4,40),size.y/Math.max(H-ins.t-ins.b,40))*H),ZMIN,ZMAX);
  const scale=H*goal.zoom/(2*fit.half);
  goal.target.copy(right).multiplyScalar(c.x).addScaledVector(up,c.y+(ins.t-ins.b)/(2*scale)).addScaledVector(dir,c.z);
@@ -4462,9 +4457,9 @@ function turn(dx,dy){
  }
 }
 function orbitBy(dx,dy){stopGlide();touched=true;turn(-dx*.4,dy*.3)}
-function panBy(dx, dy) { stopGlide(); touched = true; const { right, up } = basis(goal.az, goal.el), k = 1 / ppwNow(); goal.target.addScaledVector(right, -dx * k).addScaledVector(up, dy * k); }
+function panBy(dx, dy) { stopGlide(); touched = moved = true; const { right, up } = basis(goal.az, goal.el), k = 1 / ppwNow(); goal.target.addScaledVector(right, -dx * k).addScaledVector(up, dy * k); }
 function zoomAt(f, cx = W / 2, cy = H / 2) { // zoom toward a point of the view, so what is under the pointer stays there
-  stopGlide(); touched = true;
+  stopGlide(); touched = moved = true;
   const z0 = goal.zoom, z1 = clamp(z0 * f, ZMIN, ZMAX), { right, up } = basis(goal.az, goal.el);
   const k = (1 / (H / (2 * fit.half / z0))) - (1 / (H / (2 * fit.half / z1)));
   goal.target.addScaledVector(right, (cx - W / 2) * k).addScaledVector(up, -(cy - H / 2) * k);
@@ -4563,15 +4558,19 @@ const nameOf = (hit) => {
 };
 
 // ---------- Actions: every button, key, link, voice or hand command calls these and nothing else ----------
+const spreadKey = () => state.explode ? state.spread : 0;
+// Whether the assembly shows this part now. The plasma is drawn in Cutaway only.
+const seen = (id) => !hiddenParts.has(id) && (id !== 'plasma' || (state.plasma && state.cut && !state.explode));
 function select(id, pc = null) {
   if (id && !partById.has(id)) return;
   if(id){hiddenParts.delete(id);fold('insp',false)}
-  if(id==='plasma'){setPlasma(true);if(!state.cut||state.explode)setMode('cut',false)}
+  if(id==='plasma'){setPlasma(true);if(!state.cut||state.explode)setMode('cut')}
   state.select = id; state.selPiece = pc;
   refreshLit(); renderList(); renderRecord();
   if(id){announce(partById.get(id).name+' selected');focusRecord()}
 }
-function setExplode(on,frame=true) {
+function setExplode(on) {
+  const changed=state.explode!==!!on;
   state.explode = !!on;
   $('plasmaSwitch').hidden=on||!state.cut;
   $('bExplode').querySelector('.lbl').textContent=on?'Assemble':'Explode';
@@ -4580,7 +4579,8 @@ function setExplode(on,frame=true) {
   $('spreadWrap').hidden = !state.explode;
   announce(state.explode ? 'Exploded' : 'Assembled');
   // An explicit action may move the camera; once the user has turned the view, it stays where they put it.
-  if (iso.part) frameIsolated(0.6); else if (frame&&homed) {frameParts(pieces,1.08);startGlide(.8)}
+  if (iso.part) {if(changed)frameIsolated(0.6)} else if ((changed||!moved)&&homed) {frameParts(pieces,1.08);startGlide(.8)}
+  if (!iso.part&&state.select&&!seen(state.select)) select(null);
   dirty = true;
 }
 function setSpread(v) {
@@ -4600,7 +4600,7 @@ function inspect(id, focus = null, o = {}) {
   if (!partById.has(id)) return;
   if(!piecesOf.get(id).includes(focus))focus=null;
   collapsePanel();const entering = !iso.part;
-  if (entering) iso.saved = snapshot(goal);
+  if (entering) { iso.saved = snapshot(goal); iso.savedSpread = spreadKey(); iso.savedMoved = moved; }
   if (iso.part && iso.part !== id) { keptBy.set(iso.part, iso.pins); if (!o.back) iso.history = [...iso.history, { part: iso.part, focus: iso.focus }].slice(-20); }
   if(iso.part!==id)iso.pins=[...(keptBy.get(id)||[])];
   if(iso.part!==id||!focus){iso.apart=false;iso.step=null;}
@@ -4617,9 +4617,9 @@ function endInspect() {
   keptBy.set(iso.part, iso.pins);
   const was = iso.part;state.selPiece=iso.focus;
   Object.assign(iso, { part: null, focus: null, apart: false, step: null, pins: [], hot: null, history: [] });
-  state.select = was;
+  state.select = seen(was) ? was : null;
   refreshPieces(); refreshLit(); renderIsobar(); renderList(); renderRecord();
-  if (iso.saved) { const {az,el}=goal;setTo(goal, iso.saved);if(az!==goal.az||el!==goal.el){goal.az=az;goal.el=el;frameParts(pieces,1.08);} startGlide(1.2); }focusRecord();
+  if (iso.saved) { const {az,el}=goal;setTo(goal, iso.saved);moved=iso.savedMoved;if(az!==goal.az||el!==goal.el||iso.savedSpread!==spreadKey()){goal.az=az;goal.el=el;frameParts(pieces,1.08);} startGlide(1.2); }focusRecord();
   announce('Back to the assembly');
 }
 function setFocus(pc) {
@@ -4654,7 +4654,7 @@ function setApart(on) {
 }
 function setPlasma(on){state.plasma=!!on;$('plasmaSwitch').setAttribute('aria-checked',String(state.plasma));dirty=true;ov.dirty=true}
 $('plasmaSwitch').onclick=()=>{if(state.select==='plasma')select(null);setPlasma(!state.plasma)};
-function setMode(mode,frame=true){state.cut=mode==='cut';setExplode(mode==='explode',frame)}
+function setMode(mode){state.cut=mode==='cut';setExplode(mode==='explode')}
 function setStep(n) {
   const N = stepsOf(iso.part).length;
   if (!iso.apart || !N) return;
@@ -4831,16 +4831,29 @@ function eye(parts,name){
  };
  return b;
 }
+// What the search looks through: the record of a part, its sheets and the titles of the sources they cite.
+const searchText=new Map();
+function textOf(p){
+ if(!searchText.has(p.id)){
+  const subs=[...subsOf(p.id).keys()],sheets=subs.map(s=>DOCS.SUBDOCS[sheetKey(p.id,s)]).filter(Boolean);
+  const rows=[...p.specs,...sheets.flatMap(d=>d.rows||[])],tags=new Set(rows.flatMap(r=>tagList(r[2])));
+  const cited=DOCS.SOURCES.filter(s=>tags.has(s.id)).flatMap(s=>[s.short,s.title,s.who]);
+  searchText.set(p.id,[p.name,p.what,p.know,...subs,...rows.flat(2),...sheets.map(d=>d.note),...cited].join(' ').toLowerCase());
+ }
+ return searchText.get(p.id);
+}
 function renderList(){
  syncVessel();
  const q=$('search').value.trim().toLowerCase(),list=$('list'),filter=$('compFilter').value;
+ const had=list.contains(document.activeElement)&&document.activeElement; // the list is rebuilt, so remember which control had the focus
+ const back=had&&{part:had.closest('[data-part]')?.dataset.part,group:had.closest('[data-group]')?.dataset.group,kind:['eye','go','caret'].find(c=>had.classList.contains(c))};
  list.replaceChildren();
  for(const g of DOCS.GROUPS){
   if(filter&&filter!==g.id)continue;
-  const parts=DOCS.PARTS.filter(p=>p.group===g.id&&(!q||[p.name,p.what,...subsOf(p.id).keys(),...p.specs.flat()].join(' ').toLowerCase().includes(q)));
+  const parts=DOCS.PARTS.filter(p=>p.group===g.id&&(!q||textOf(p).includes(q)));
   if(!parts.length)continue;
   const group=el('li','tg'),head=el('div','tg-head'),caret=el('span','caret',g.name),rows=el('ul');
-  group.dataset.group=g.id;caret.append(el('span','group-count',parts.length));
+  group.dataset.group=g.id;group.setAttribute('role','treeitem');caret.append(el('span','group-count',parts.length));
   head.append(caret,eye(parts,g.name));group.append(head,rows);list.append(group);
   rows.setAttribute('role','group');
   const expand=open=>{group.setAttribute('aria-expanded',open);caret.setAttribute('aria-expanded',open);rows.hidden=!open};
@@ -4849,7 +4862,7 @@ function renderList(){
   caret.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();head.click()}};
   for(const p of parts){
    const b=el('li','ti'),name=el('span','name'),n=piecesOf.get(p.id).length;
-   b.dataset.part=p.id;b.tabIndex=0;b.setAttribute('aria-selected',state.select===p.id);
+   b.dataset.part=p.id;b.tabIndex=0;b.setAttribute('role','treeitem');b.setAttribute('aria-label',p.name);b.setAttribute('aria-selected',state.select===p.id);
    b.classList.toggle('muted-row',hiddenParts.has(p.id));
    name.append(el('span','n',String(DOCS.PARTS.indexOf(p)+1).padStart(2,'0')),el('span','nm',p.name),el('span','cnt',p.tally?p.tally[0]:'×'+n));
    const facts=el('span','facts'),basis=el('span','basis '+p.basis);
@@ -4865,7 +4878,11 @@ function renderList(){
    b.onmouseleave=b.onblur=()=>{if(!iso.part){state.hover=null;refreshLit()}};
   }
  }
- if(!list.children.length)list.append(el('li','', 'No matching components.'));
+ if(!list.children.length)list.append(Object.assign(el('li','', 'No matching components.'),{role:'none'}));
+ if(back){
+  const host=list.querySelector(back.part?`[data-part="${back.part}"]`:`[data-group="${back.group}"]`);
+  (back.kind?host?.querySelector('.'+back.kind):host)?.focus({preventScroll:true});
+ }
 }
 // Oblique line drawing of the machine, projected from the same table of sizes as machine.js, the rear half faded.
 const machineArt = window.MachineGeometry.art(window.MachineGeometry.D);
@@ -4940,12 +4957,18 @@ function openDialog(title,...content){
 function reference(){
  const box=el('article');
  box.append(el('h1','',UI.fullName),el('p','',UI.scope));
- for(const p of DOCS.PARTS)box.append(el('h2','',p.name),el('p','',p.what),specTable(p.specs),el('p','',p.know));
- for(const d of Object.values(DOCS.SUBDOCS))box.append(el('h3','',d.title),specTable(d.rows),el('p','',d.note));
+ for(const p of DOCS.PARTS){
+  box.append(el('h2','',p.name),el('p','',p.what),specTable(p.specs),el('p','',p.know));
+  for(const key of new Set([...subsOf(p.id).keys()].map(s=>sheetKey(p.id,s)))){
+   const d=DOCS.SUBDOCS[key];if(d)box.append(el('h3','',d.title),specTable(d.rows||[]),el('p','',d.note||''));
+  }
+ }
  box.append(el('h2','','Sources'));
  for(const s of DOCS.SOURCES){const a=el('a','',s.id+' · '+s.title);a.href=s.url;box.append(a,el('p','',s.gives))}
  return box;
 }
+addEventListener('beforeprint',()=>{$('printDoc')?.remove();const doc=reference();doc.id='printDoc';document.body.append(doc)});
+addEventListener('afterprint',()=>$('printDoc')?.remove());
 function initWorkspace(){
  $('toolbar').append($('isobar'));
  $('bApart').before(el('span','divider'));
@@ -4967,7 +4990,8 @@ function initWorkspace(){
  $('compFilter').append(new Option('All groups',''),...DOCS.GROUPS.map(g=>new Option(g.name,g.id)));
  $('compFilter').onchange=renderList;
  $('search').onkeydown=e=>{
-  const first=$('list').querySelector('[data-part]');
+  const found=[...$('list').querySelectorAll('[data-part]')],q=$('search').value.trim().toLowerCase();
+  const first=found.find(n=>partById.get(n.dataset.part).name.toLowerCase().includes(q))||found[0]; // a name before a mention
   if(e.key==='ArrowDown'&&first){e.preventDefault();first.focus()}
   if(e.key==='Enter'&&first){e.preventDefault();first.click()}
  };
@@ -5001,7 +5025,7 @@ function initWorkspace(){
   openDialog('Assembly reference',info);
  };
  $('tsDocs').onclick=()=>{
-  const doc='<!doctype html><meta charset="utf-8"><title>'+UI.fullName+' · Study reference</title><style>body{max-width:50em;margin:auto;padding:2em;font:16px/1.5 system-ui}td{padding:6px;border-bottom:1px solid #ccc}.chip{margin-left:1em;font-size:smaller;color:#356}h2,h3{break-after:avoid}tr{break-inside:avoid}</style>'+reference().outerHTML;
+  const doc='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+UI.fullName+' · Study reference</title><style>body{max-width:50em;margin:auto;padding:2em;font:16px/1.5 system-ui}td{padding:6px;border-bottom:1px solid #ccc}.chip{margin-left:1em;font-size:smaller;color:#356}h2,h3{break-after:avoid}tr{break-inside:avoid}</style>'+reference().outerHTML;
   const url=URL.createObjectURL(new Blob([doc],{type:'text/html'}));$('tsDocs').href=url;setTimeout(()=>URL.revokeObjectURL(url),20000);
  };
  for(const [id,panel] of [['bPanels','insp'],['bTopFold','top'],['openTop','top'],['openInsp','insp']])$(id).onclick=()=>fold(panel,!app.classList.contains('fold-'+panel));
@@ -5034,7 +5058,7 @@ function initWorkspace(){
  $('bRotate').onclick=()=>{rotating=!rotating;$('bRotate').title=(rotating?'Stop':'Start')+' automatic rotation';$('bRotate').setAttribute('aria-pressed',rotating)};
  $('bAxis').onclick=()=>{axis=!axis;$('bAxis').setAttribute('aria-pressed',axis);};
  $('bLegend').onclick=()=>openDialog('Material key',...UI.materials.map(([tone,name])=>{
-  const row=el('p','',name);row.style.borderLeft='12px solid '+TONES[tone];row.style.paddingLeft='10px';return row
+  const row=el('p','',name);row.style.borderLeft='12px solid #'+toneColorFor(tone,activeTheme).getHexString();row.style.paddingLeft='10px';return row
  }));
  $('bSettings').onclick=()=>{
   const labels=[['Enlarge text',app.classList.contains('large'),v=>app.classList.toggle('large',v)],['Single-letter shortcuts',shortcuts,v=>shortcuts=v],['Ghost surrounding parts',iso.context,setGhost]];
@@ -5313,6 +5337,7 @@ function linkOf() {
   if(iso.apart&&iso.apartSpread!==1)kv.push(['gap',iso.apartSpread.toFixed(1)]);
   if (state.explode) kv.push(['explode', state.spread.toFixed(1)]);
   if (homed) kv.push(['view', [((goal.az % 360) + 540) % 360 - 180, goal.el, goal.zoom, goal.target.x, goal.target.y, goal.target.z].map((v) => +v.toFixed(2)).join(',')]);
+  if (homed && !moved) kv.push(['fit', '1']); // framed by the page: fit it again on another screen
   kv.push(['theme', themeName()]);
   return `#${kv.map(([k, v]) => `${k}=${v}`).join('&')}`;
 }
@@ -5342,11 +5367,11 @@ function applyLink(hash) {
     refreshLit(); renderRecord();
   } else {
     if (iso.part) endInspect();
-    const selected=q.get('select')||null;
+    const wanted=q.get('select'),selected=wanted&&partById.has(wanted)&&seen(wanted)?wanted:null;
     select(selected,piecesOf.get(selected)?.find(p=>slug(p.userData.label)===q.get('piece'))||null);
   }
   const v = (q.get('view') || '').split(',').map(Number);
-  if (v.length === 6 && v.every(Number.isFinite)) { Object.assign(goal, { az: v[0], el: clamp(v[1], -89.99, 89.99), zoom: clamp(v[2], ZMIN, ZMAX) }); ; goal.target.set(v[3], v[4], v[5]); setTo(view, goal); glide = null; touched = true; }
+  if (v.length === 6 && v.every(Number.isFinite)) { Object.assign(goal, { az: v[0], el: clamp(v[1], -89.99, 89.99), zoom: clamp(v[2], ZMIN, ZMAX) }); goal.target.set(v[3], v[4], v[5]); setTo(view, goal); glide = null; touched = true; moved = !q.has('fit'); }
   linkKey = [iso.part, iso.focus?.userData.label, state.select].join('|');
   dirty = true;
 }
@@ -5412,6 +5437,17 @@ function clickAt(p) {
   if (!iso.focus && piecesOf.get(part).length > 1) setFocus(pc); // with every piece shown, a click picks a piece
   else keep(m.userData.sub);
 }
+// A control used from the keyboard may remove or hide itself. Then the focus goes to the nearest control that stays.
+addEventListener('click',e=>{
+ if(!e.isTrusted||e.detail)return;
+ const near=e.target.closest('#viewMenu')?$('bViews'):e.target.closest('#record')?record.querySelector('h2'):null;
+ setTimeout(()=>{
+  const a=document.activeElement;
+  if(a&&a!==document.body&&a.getClientRects().length)return;
+  if(near?.tagName==='H2')near.tabIndex=-1;
+  (near?.isConnected&&near.getClientRects().length?near:stage).focus({preventScroll:true});
+ });
+},true);
 const typing = () => /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'range';
 addEventListener('keydown', (e) => {
   if($('dialog').open)return;
@@ -5442,7 +5478,7 @@ addEventListener('keydown', (e) => {
   else if (k === '0') $('bHome').click();
   else if (k === '+' || k === '=') zoomAt(1.25);
   else if (k === '-') zoomAt(0.8);
-  else if (k.startsWith('Arrow') && (document.activeElement === canvas || document.activeElement === document.body)) {
+  else if (k.startsWith('Arrow') && [canvas, stage, document.body].includes(document.activeElement)) {
     done(); const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
     e.shiftKey ? panBy(d[0] * 30, d[1] * 30) : orbitBy(d[0] * 25, -d[1] * 25);
   }
@@ -5477,7 +5513,7 @@ function resize() {
     post.uniforms.uTexel.value.set(1 / pw, 1 / ph);
   }
   // The first view waits for room: a hidden or tiny view would frame home far off to one side.
-  if(W>50&&H>50){if(iso.part)frameIsolated();else if(!touched)homeView(true);homed=true}
+  if(W>50&&H>50){if(!moved){if(iso.part)frameIsolated();else if(!touched)homeView(true);else{frameParts(pieces,1.08);startGlide(0)}};homed=true}
   dirty = true; ov.dirty = true;
 }
 function draw() {
