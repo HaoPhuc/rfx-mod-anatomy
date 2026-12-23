@@ -110,7 +110,9 @@ const half = (dz, lo, hi) => (v) => { const z = v.z - dz, r = Math.hypot(Math.hy
 const any = () => true, named = (s) => (m) => m.userData.sub === s;
 let through = 0;
 for (const s of [1, -1]) {
-  const [coil, part] = s > 0 ? ['Top coil', 'Upper'] : ['Bottom coil', 'Lower'], ring = half(s * 190, 60.6, 67), cover = half(s * 60, 55.3, 60);
+  const [coil, part] = s > 0 ? ['Top coil', 'Upper'] : ['Bottom coil', 'Lower'], tfHalf = list('tf')[0].children.find(named(part + ' half')), steelHalf = list('structure').find((pc) => pc.userData.label.startsWith(part)),
+    ring = half(tfHalf.position.z, 60.6, 67), cover = half(steelHalf.position.z, 55.3, 60);
+  ok(tfHalf.position.z * s > 100 && steelHalf.position.z * s > 10, `${part.toLowerCase()} halves move apart (${tfHalf.position.z.toFixed(0)}, ${steelHalf.position.z.toFixed(0)} cm)`);
   through += pos('saddle', any, cover) + pos('shell', any, cover) + pos('saddle', named(coil), ring) + pos('structure', any, ring) + pos('shaping', any, ring) + pos('magnetising', any, ring);
 }
 through += pos('saddle', any, (v) => minor(v) < 52.1);

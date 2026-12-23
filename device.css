@@ -211,3 +211,6 @@
 #inspBody .lawson .here{fill:var(--hi)}
 #inspBody .lawson .here-t{font-weight:700}
 #inspBody .lawson .lawson-y,#inspBody .lawson figcaption{font:400 13px/1.45 var(--sans);color:var(--muted);margin:0 0 6px}
+#toolbar #rowExplore .slide,#toolbar #rowExplore .slide output{font-size:12px}
+/* The slider takes a full touch target, so its row must be as tall as that. */
+@media(max-width:660px){#card #toolbar #rowExplore #spreadWrap:not([hidden]){height:46px;min-height:46px;margin-top:2px}}
