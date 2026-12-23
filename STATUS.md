@@ -17,4 +17,4 @@ Date: 2026-12-23. This file is for whoever continues the work.
 ## Left
 
 - Not tested: Firefox, Safari, a real phone, voice and hand input.
-- The user decides about a GitHub repository, publishing and the hub.
+- GitHub repository, website and hub entry. `url`, `href` and `repo` in `hub/hub-entry.json` follow the published address.

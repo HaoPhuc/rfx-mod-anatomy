@@ -93,3 +93,11 @@ node checks/check.mjs . checks/offline.json out/offline
 ```
 
 Add `--quick` to the matrix command for a short run. In Windows PowerShell 5.1, write the matrix output with `| Out-File -Encoding ascii out/gate.json`. `node hub/render.mjs` makes the hub pictures again. It also needs Python with Pillow.
+
+## Publish
+
+The folder is the site. Any static host works, also under a subfolder. There is no build command. Hand and voice input need HTTPS.
+
+## Credits
+
+Three.js: MIT. Archivo and Red Hat Mono: OFL. Poloidal coil dimensions: read from the FRIDA repository. Details are in [THIRD-PARTY.md](THIRD-PARTY.md). This project is independent of Consorzio RFX.
