@@ -1449,13 +1449,22 @@ function openDialog(title,...content){
 }
 function reference(){
  const box=el('article');
- box.append(el('h1','',UI.fullName),el('p','',UI.scope));
+ const parts=el('section','ref-parts'),say=(text,tags=[])=>{const p=el('p','',text+' ');p.append(...tags.map(chip));return p};
+ box.append(el('h1','',UI.fullName),el('p','',UI.scope),say(UI.about,UI.aboutTags),el('h2','',UI.guideTitle));
+ for(const step of UI.guide){
+  box.append(el('h3','',step.name),say(step.text,step.tags));
+  if(step.strip)box.append(el('p','',step.strip.title+'. '+step.strip.alt+' '+step.strip.caption));
+ }
+ if(UI.chart)box.append(el('h3','',UI.chart.title),el('p','',UI.chart.alt),say(UI.chart.caption,UI.chart.tags));
+ box.append(parts);
  for(const p of DOCS.PARTS){
-  box.append(el('h2','',p.name),el('p','',p.what),specTable(p.specs),el('p','',p.know));
+  parts.append(el('h2','',p.name),el('p','',p.what),specTable(p.specs),el('p','',p.know));
   for(const key of new Set([...subsOf(p.id).keys()].map(s=>sheetKey(p.id,s)))){
-   const d=DOCS.SUBDOCS[key];if(d)box.append(el('h3','',d.title),specTable(d.rows||[]),el('p','',d.note||''));
+   const d=DOCS.SUBDOCS[key];if(d)parts.append(el('h3','',d.title),specTable(d.rows||[]),el('p','',d.note||''));
   }
  }
+ box.append(el('h2','','Not drawn'));
+ for(const [name,why,tag] of DOCS.NOT_DRAWN||[])box.append(say(name+': '+why,[].concat(tag)));
  box.append(el('h2','','Sources'));
  for(const s of DOCS.SOURCES){const a=el('a','',s.id+' · '+s.title);a.href=s.url;box.append(a,el('p','',s.gives))}
  return box;
@@ -1698,7 +1707,7 @@ function renderRecord() {
   title.append(meta,el('h2','',p.name+(p.tally?' '+p.tally[0]:n>1?' ×'+n:'')));tile.append(thumb(p),title);head.append(tile);
   if (iso.focus) head.append(el('p', 'chip', iso.focus.userData.label));
   box.append(head);
-  const basisNote=el('p','sourceNote','Drawn from '+(p.basis==='spec'?'published parameters':'public descriptions with schematic dimensions')+'.');
+  const basisNote=el('p','sourceNote',p.basisNote||'Drawn from '+(p.basis==='spec'?'published parameters':'public descriptions with schematic dimensions')+'.');
   if(!iso.part&&state.selPiece)head.append(el('span','chip',state.selPiece.userData.label));
   if(!iso.part){const b=el('button','primary','Inspect component');b.onclick=()=>{inspect(id,state.selPiece);collapsePanel()};box.append(b)}
   if(iso.apart){

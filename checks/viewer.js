@@ -61,10 +61,11 @@ const row = D.PARTS.flatMap((p) => p.specs.map((r) => [p.id, [].concat(r[2]).fin
 ok(search(D.SOURCES.find((s) => s.id === row[1]).title.slice(0, 20)).includes(row[0]), `search finds a source title (${row[1]})`);
 search('');
 dispatchEvent(new Event('beforeprint'));
-const doc = by('printDoc'), order = [...doc.querySelectorAll('h2,h3')], misplaced = [];
+const doc = by('printDoc'), order = [...doc.querySelectorAll('.ref-parts h2,.ref-parts h3')], misplaced = [];
 let own = null;
 for (const h of order) { if (h.tagName === 'H2') own = D.PARTS.find((p) => p.name === h.textContent)?.id; else if (![...A.piecesOf.get(own)].some((pc) => pc.children.some((m) => D.SUBDOCS[A.sheetKey(own, m.userData.sub)]?.title === h.textContent))) misplaced.push(h.textContent); }
 ok(order.filter((h) => h.tagName === 'H3').length >= Object.keys(D.SUBDOCS).length && !misplaced.length, 'the printed reference lists every sheet under its part ' + misplaced.join(', '));
+ok(D.UI.guide.every((g) => doc.textContent.includes(g.text)) && doc.textContent.includes(D.UI.chart.caption) && D.NOT_DRAWN.every((n) => doc.textContent.includes(n[1])), 'it tells the guide, the chart and what is not drawn');
 ok(getComputedStyle(doc).display === 'none', 'and stays off the screen');
 dispatchEvent(new Event('afterprint')); ok(!by('printDoc'), 'and is removed after printing');
 by('tsDocs').onclick(); ok(/<html lang="en">.*name="viewport"/.test(await (await fetch(by('tsDocs').href)).text()), 'the download has a language and a viewport');

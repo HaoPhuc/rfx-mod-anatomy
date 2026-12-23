@@ -11,7 +11,7 @@ Date: 2026-12-23. This file is for whoever continues the work.
 ## Last check counts
 
 - Data check in release mode: 10 sections passed, 0 warnings, 0 failures.
-- Smoke: 225 PASS, 0 FAIL. Full gate, four themes: 2604 PASS, 0 FAIL in 47 scenarios, no exemptions. Offline: 70 PASS, 0 FAIL.
+- Smoke: 226 PASS, 0 FAIL. Full gate, four themes: 2604 PASS, 0 FAIL in 47 scenarios, no exemptions. Offline: 70 PASS, 0 FAIL.
 - `checks/gate/layout.js` differs from the skill's copy: a control cut by the edge of a scrolled panel is scrolled into view before the pointer test.
 
 ## Left

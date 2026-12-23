@@ -1765,6 +1765,7 @@
   #printDoc { display: none; }
   @media print {
     @page { margin: 14mm 12mm; }
+    :root { color-scheme: light !important; }
     html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
     body > :not(#printDoc) { display: none !important; }
     #printDoc { display: block; color: #000; --ink: #000; --muted: #333; --rule: #999; --edge: #999; --chip: #fff; font: 9.5pt/1.35 var(--sans); }
