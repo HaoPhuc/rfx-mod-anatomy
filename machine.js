@@ -1,98 +1,86 @@
-// WEST · centimetres, +z up. Angles increase counterclockwise from +x viewed from above.
-// Source ids refer to data.js. All unannotated dimensions, gaps, mounts, angles,
-// motion vectors and tessellation settings are illustrative drawing choices.
+// RFX-mod · centimetres, +z up. Toroidal angles run counterclockwise from +x seen from above. Poloidal angles start at
+// the outboard midplane: 0 outboard, 90 top, 180 inboard, 270 bottom. Source ids refer to data.js.
+// Every number without a source id is an illustrative drawing choice.
 (function(root) {
+  const END=326.25; // every layer of the cutaway stops here, on the line between two saddle coils
+  // [R0, R1, Z0, Z1, turns] of each upper coil, from the outlines in S21. A twin sits below the midplane.
+  const MAGNETISING=[
+    [97.55,119.05,.45,9.35,8],[97.55,119.05,10.25,19.15,8],[97.55,119.05,20.05,28.95,8],
+    [108.9,128.5,32.25,40.95,6],[108.9,128.5,41.85,50.55,6],[108.9,128.5,51.45,60.15,6],
+    [114.6,134.2,62.05,70.75,6],[121.4,141,71.65,80.35,6],[127.9,147.5,81.25,89.95,6],
+    [142.1,161.7,98.05,106.75,6],[142.1,161.7,107.65,116.35,6],[142.1,161.7,117.25,125.95,6],
+    [181.8,189.2,120.7,131.3,4],[210.8,218.2,120.7,131.3,4],[236.3,243.7,120.7,131.3,4],[291.4,298.6,123.2,133.8,2],
+    [394.15,398.85,119.25,125.75,1],[394.15,398.85,127.55,134.05,1],
+    [399.85,414.35,119.25,125.75,3],[399.85,414.35,127.55,134.05,3]
+  ];
+  const box4=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]];
+  const step=(R,Z)=>R.map((x,i)=>[x,Z[i]]);
+  // Field shaping coils: one or two R,Z outlines each, from S21, with a twin below.
+  const SHAPING=[
+    [box4(119.9,120.9,.35,25.35),box4(121.6,122.6,.35,25.35)],
+    [box4(129.35,130.35,35.25,60.25),box4(131.05,132.05,35.25,60.25)],
+    [box4(153.2,160.2,60,68.8)],[box4(182,189,69.4,78.2)],[box4(210.6,217.6,67.2,76)],
+    [step([237.8,237.8,241.6,241.6,244.8,244.8,242.9,242.9,241,241,239.1,239.1],[66.9,58.1,58.1,54.1,54.1,62.9,62.9,64.4,64.4,65.4,65.4,66.9])],
+    [step([255.9,255.9,259.7,259.7,262.9,262.9,261,261,259.1,259.1,257.2,257.2],[47.1,38.3,38.3,34.3,34.3,43.1,43.1,44.6,44.6,45.6,45.6,47.1])],
+    [box4(266.5,273.5,10.8,19.6)]
+  ];
   const D={
-    plasma:{R:250,a:50,k:1.5,delta:.5}, // S1, S3
-    vessel:{R:240,r:110,t:6},
-    tf:{n:18,ri:124,ro:159,w:24}, // count S3, circular topology S5
-    pf:[[325,170],[395,94],[395,-94],[325,-170]],
-    lower:{R:234,z:-79,sectors:12,units:38,blocks:35,pitch:1.25,width:1.2,h:2.6}, // S2-S4
-    port:{bore:15,neck:16.5,face:440,r:23,t:3,bc:20,holes:12,gasket:.4},
-    bolt:{r:.8,len:9,head:1,af:2.4}
+    R:200, // S1, S2
+    plasma:{R:200,a:45.9,glow:{edge:'#f6509e',core:'#ffd6ea'},helix:{n:7,off:.35,r:.4,light:.9}}, // a S1; mode numbers S1; the rest assumed
+    tiles:{r0:46.2,r1:47.3,rings:72,per:28,gap:.35}, // 2016 in all S8; 72 x 28 assumed
+    vessel:{r0:47.5,r1:50.5}, // 0.475 m S8, 30 mm S7
+    shell:{r0:51.25,r1:51.55,insulation:.2,overlap:23,gapAt:303.5}, // S2, S3; the place of the gap is assumed
+    structure:{r0:55.3,skin:57.3,r1:60,gapAt:26.25}, // 47 mm S7, outer radius S21; skin and gap places assumed
+    saddle:{n:48,r0:57.55,r1:58.8,w:2.4}, // count and centres S4; section S21
+    tf:{n:48,r0:60.6,r1:66.5,belt:67,w:10}, // count and halves S22; radii and width assumed
+    magnetising:MAGNETISING, shaping:SHAPING,
+    cut:{end:END,hoops:195,tf:195,saddle:206.25,structure:221.25,shell:240,vessel:255,tiles:271.25},
+    scene:{floorZ:-165,floorR:460,dist:2000,zMax:120}
   };
+
   function build(THREE, paint) {
-    const V = (x, y, z) => new THREE.Vector3(x, y, z);
-    const DEG = Math.PI / 180;
-    const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
-    const radial = (deg) => V(Math.cos(deg * DEG), Math.sin(deg * DEG), 0);
-    const toroidal = (deg) => V(-Math.sin(deg * DEG), Math.cos(deg * DEG), 0);
-    const rootGroup = new THREE.Group();
-    const pieces = [];
-
-    // A basis (columns x, y, z must be right-handed, or faces turn inside out) placed at `o`.
-    const basis = (x, y, z, o) => new THREE.Matrix4().makeBasis(x, y, z).setPosition(o);
-    const at = (g, m) => g.applyMatrix4(m);
-    // Position and normal only, indexed or not, merged into one indexed geometry.
-    function merge(list) {
-      const pos = [], nor = [], idx = [];
-      for (const g of list) {
-        const p = g.attributes.position, n = g.attributes.normal, base = pos.length / 3;
-        for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); }
-        if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(base + g.index.getX(i));
-        else for (let i = 0; i < p.count; i++) idx.push(base + i);
-        g.dispose();
-      }
-      const out = new THREE.BufferGeometry();
-      out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-      out.setIndex(idx);
-      out.computeBoundingBox(); out.computeBoundingSphere();
-      return out;
-    }
-    // A closed ring (annulus with optional extra holes) extruded `depth` along local z from z = 0: flanges, tubes,
-    // gaskets, coils. Closed solids keep their winding outward, so a back face seen on screen is a cut.
-    function ring(rIn, rOut, depth, holes = [], seg = 48) {
-      const s = new THREE.Shape(); s.absarc(0, 0, rOut, 0, Math.PI * 2, false);
-      const bore = new THREE.Path(); bore.absarc(0, 0, rIn, 0, Math.PI * 2, true); s.holes.push(bore);
-      for (const h of holes) { const p = new THREE.Path(); p.absarc(h.x, h.y, h.r, 0, Math.PI * 2, true); s.holes.push(p); }
-      const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: seg });
-      g.deleteAttribute('uv');
-      return g;
-    }
-    function hexNut(af, h, r) {
-      const R = af / Math.sqrt(3), s = new THREE.Shape();
-      for (let k = 0; k <= 6; k++) { const a = (k / 6) * Math.PI * 2; k ? s.lineTo(R * Math.cos(a), R * Math.sin(a)) : s.moveTo(R, 0); }
-      const bore = new THREE.Path(); bore.absarc(0, 0, r, 0, Math.PI * 2, true); s.holes.push(bore); // bored, so a bolt fits
-      const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 12 });
-      g.deleteAttribute('uv');
-      return g;
-    }
-    // A bolt along local y: head from y = 0 to `head`, shank down to -len.
-    function bolt(b) {
-      const head = new THREE.CylinderGeometry(b.af / Math.sqrt(3), b.af / Math.sqrt(3), b.head, 6).translate(0, b.head / 2, 0);
-      const shank = new THREE.CylinderGeometry(b.r, b.r, b.len, 12).translate(0, -b.len / 2, 0);
-      head.deleteAttribute('uv'); shank.deleteAttribute('uv');
-      return merge([head, shank]);
-    }
-    function piece(part, parent, o = {}) {
-      const g = new THREE.Group();
-      Object.assign(g.userData, { part, label: o.label || null, apart: o.apart || V(0, 0, 0), detach: o.detach || V(0, 0, 0) });
-      parent.add(g);
-      pieces.push(g);
-      return g;
-    }
-    function tag(pc, m, o) { m.userData.sub = o.sub; m.userData.ex = (o.ex || V(0, 0, 0)).clone(); pc.add(m); return m; }
-    const add = (pc, geometry, tone, o) => tag(pc, paint(geometry, tone, { part: pc.userData.part }), o);
-    const addInst = (pc, geometry, tone, matrices, o) => tag(pc, paint.instanced(geometry, tone, matrices, { part: pc.userData.part }), o);
-
-
-    const {R,r,t}=D.vessel, L=D.lower, P=D.port;
+    const V=(x,y,z)=>new THREE.Vector3(x,y,z),DEG=Math.PI/180,C=D.cut,R=D.R;
     const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
-    const shift=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z);
-    const turn=(a,x=0,z=0)=>new THREE.Matrix4().makeRotationZ(a*DEG).setPosition(radial(a).multiplyScalar(x).add(V(0,0,z)));
-    const box=(x,y,z,X=0,Y=0,Z=0)=>new THREE.BoxGeometry(x,y,z).translate(X,Y,Z);
-    function station(part,label,angle,dx,dz,lift=0,front=false){
-      const parent=new THREE.Group();parent.rotation.z=angle*DEG;rootGroup.add(parent);
-      const pc=piece(part,parent,{label,apart:V(dx,0,dz),detach:V(0,0,lift)});
-      pc.userData.front=front;return pc;
+    const rootGroup=new THREE.Group(),pieces=[];
+
+    function piece(part,label,o={}){
+      const parent=new THREE.Group();parent.rotation.z=(o.angle||0)*DEG;rootGroup.add(parent);
+      const pc=new THREE.Group();
+      Object.assign(pc.userData,{part,label,apart:o.apart||V(0,0,0),detach:V(0,0,o.lift||0),front:!!o.front});
+      parent.add(pc);pieces.push(pc);return pc;
     }
-    const display=(m,mode)=>{m.userData.mode=mode;return m};
-    const zone=(a)=>{const q=(a+360)%360;return q>210&&q<330};
+    // ex: the way a sub-part comes off when its part is taken apart. exo: the way it moves in the exploded view.
+    // mode 'front': cut away with its layer. 'peel': cut away in the exploded view too, so the next layer shows.
+    function tag(pc,m,o){
+      Object.assign(m.userData,{sub:o.sub,ex:(o.ex||V(0,0,0)).clone(),mode:o.mode});
+      if(o.exo){m.userData.exo=o.exo.clone();pc.userData.exo=true}
+      pc.add(m);return m;
+    }
+    const add=(pc,g,tone,o)=>tag(pc,paint(g,tone,{part:pc.userData.part}),o);
+    const addInst=(pc,g,tone,list,o)=>tag(pc,paint.instanced(g,tone,list,{part:pc.userData.part}),o);
+    const turn=(a)=>new THREE.Matrix4().makeRotationZ(a*DEG);
+    const inCut=(a,from)=>a>from&&a<END+.01;
+
+    function merge(list){
+      const pos=[],nor=[],idx=[];
+      for(const g of list){
+        const p=g.attributes.position,n=g.attributes.normal,base=pos.length/3;
+        for(let i=0;i<p.count;i++){pos.push(p.getX(i),p.getY(i),p.getZ(i));nor.push(n.getX(i),n.getY(i),n.getZ(i))}
+        for(let i=0;i<g.index.count;i++)idx.push(base+g.index.getX(i));
+      }
+      return geometry(pos,nor,idx);
+    }
+    function geometry(pos,nor,idx){
+      const g=new THREE.BufferGeometry();
+      g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      if(nor)g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+      g.setIndex(idx);if(!nor)g.computeVertexNormals();
+      return g;
+    }
     // A solid ring segment, capped at both ends. Profile is a counterclockwise R,Z polygon.
-    function arc(profile,start,length,steps=Math.max(2,Math.ceil(length/3))){
-      const p=profile.map(([x,z])=>new THREE.Vector2(x,z)),n=p.length;
-      const pos=[],ix=[],point=(v,a)=>pos.push(v.x*Math.cos(a*DEG),v.x*Math.sin(a*DEG),v.y);
+    function arc(profile,start=0,length=360,steps=Math.max(2,Math.ceil(length/2.5))){
+      const p=profile.map(([x,z])=>new THREE.Vector2(x,z)),n=p.length,pos=[],ix=[];
+      const point=(v,a)=>pos.push(v.x*Math.cos(a*DEG),v.x*Math.sin(a*DEG),v.y);
       for(let j=0;j<n;j++){
         const base=pos.length/3;
         for(let k=0;k<=steps;k++){
@@ -105,203 +93,155 @@
         const base=pos.length/3;p.forEach(v=>point(v,start+length*end));
         for(const [a,b,c] of THREE.ShapeUtils.triangulateShape(p,[]))ix.push(base+a,base+(end?c:b),base+(end?b:c));
       }
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-      g.setIndex(ix);g.computeVertexNormals();return g;
+      return geometry(pos,null,ix);
     }
-    const band=(x,w,z,h,b=.6)=>[[x-w/2+b,z-h/2],[x+w/2-b,z-h/2],[x+w/2,z-h/2+b],[x+w/2,z+h/2-b],[x+w/2-b,z+h/2],[x-w/2+b,z+h/2],[x-w/2,z+h/2-b],[x-w/2,z-h/2+b]];
-    function split(pc,profile,tone,sub){
-      display(add(pc,arc(profile,-30,240),tone,{sub}),'back');
-      display(add(pc,arc(profile,210,120),tone,{sub}),'front');
+    // A solid patch of the torus wall between two minor radii, two poloidal and two toroidal angles. The toroidal
+    // limits may depend on the poloidal angle, so a leg can keep its width while the torus narrows.
+    function patch(r0,r1,t0,t1,f0,f1,nt=Math.max(1,Math.ceil((t1-t0)/4)),nf=Math.max(1,Math.ceil((typeof f1==='number'?f1-f0:6)/2.5))){
+      const lo=typeof f0==='function'?f0:()=>f0,hi=typeof f1==='function'?f1:()=>f1;
+      const pos=[],nor=[],ix=[],ring=t1-t0>359.9,wrap=ring&&hi(0)-lo(0)>359.9;
+      const at=(r,i,j)=>{
+        const t=t0+(t1-t0)*i/nt,f=lo(t)+(hi(t)-lo(t))*j/nf,ct=Math.cos(t*DEG),st=Math.sin(t*DEG),cf=Math.cos(f*DEG),sf=Math.sin(f*DEG);
+        return {p:[(R+r*ct)*cf,(R+r*ct)*sf,r*st],out:[ct*cf,ct*sf,st],pol:[-st*cf,-st*sf,ct],tor:[-sf,cf,0]};
+      };
+      function sheet(nu,nv,fn){
+        const base=pos.length/3;
+        for(let u=0;u<=nu;u++)for(let v=0;v<=nv;v++){const [p,n]=fn(u,v);pos.push(...p);nor.push(...n)}
+        const q=(u,v)=>base+u*(nv+1)+v,vec=(a,i)=>V(a[3*i],a[3*i+1],a[3*i+2]);
+        const a=vec(pos,q(0,0)),flip=vec(pos,q(1,0)).sub(a).cross(vec(pos,q(0,1)).sub(a)).dot(vec(nor,q(0,0)))<0;
+        for(let u=0;u<nu;u++)for(let v=0;v<nv;v++){
+          const [a,b,c,d]=[q(u,v),q(u+1,v),q(u,v+1),q(u+1,v+1)];
+          flip?ix.push(a,c,b,b,c,d):ix.push(a,b,c,b,d,c);
+        }
+      }
+      const s=(k,a)=>a.map(x=>x*k);
+      for(const [r,k] of [[r1,1],[r0,-1]])sheet(nt,nf,(i,j)=>{const q=at(r,i,j);return [q.p,s(k,q.out)]});
+      if(!ring)for(const [i,k] of [[0,-1],[nt,1]])sheet(1,nf,(u,j)=>{const q=at(u?r1:r0,i,j);return [q.p,s(k,q.pol)]});
+      if(!wrap)for(const [j,k] of [[0,-1],[nf,1]])sheet(nt,1,(i,u)=>{const q=at(u?r1:r0,i,j);return [q.p,s(k,q.tor)]});
+      return geometry(pos,nor,ix);
     }
-    // Smooth D section with the published elongation and triangularity.
-    const pl=station('plasma','Confined volume',0,0,0,8);
-    const {R:R0,a,k,delta}=D.plasma;
-    const plasma=arc(seq(80,j=>{const b=j*Math.PI/40;return [R0+a*Math.cos(b+Math.asin(delta)*Math.sin(b)),k*a*Math.sin(b)]}),0,360,144);
-    const norm=plasma.attributes.normal;
-    for(let j=0;j<80;j++)for(let m=0;m<145;m++){
-      const n=j*290+2*m+1,o=((j+1)%80)*290+2*m;
-      const v=new THREE.Vector3().fromBufferAttribute(norm,n).add(new THREE.Vector3().fromBufferAttribute(norm,o)).normalize();
-      for(const h of [n,o])norm.setXYZ(h,v.x,v.y,v.z);
-    }
-    add(pl,plasma,'plasma',{sub:'Plasma boundary'});
+    const width=(cm,r)=>(t)=>cm/(R+r*Math.cos(t*DEG))/DEG; // an arc length as a toroidal angle
 
-    // Vacuum shell. Map a perforated planar patch onto the outboard torus, so
-    // the port bore passes all the way through at each of the six stations.
-    const wall=station('vessel','Vacuum boundary',0,0,225,12);
-    function wallBay(){
-      const half=30*DEG,span=32*DEG,w=(R+r)*half,h=r*span;
-      const sh=new THREE.Shape();
-      for(let j=0;j<4;j++)for(let i=0;i<20;i++){
-        const f=i/10-1, x=[f,1,-f,-1][j]*w, y=[-1,f,1,-f][j]*h;
-        if(!i&&!j)sh.moveTo(x,y);else sh.lineTo(x,y);
-      }
-      sh.closePath();
-      const cut=new THREE.Path();cut.absarc(0,0,P.neck,0,2*Math.PI,true);sh.holes.push(cut);
-      const patch=new THREE.ExtrudeGeometry(sh,{depth:t,curveSegments:20,bevelEnabled:false});
-      const pos=patch.attributes.position;
-      for(let j=0;j<pos.count;j++){
-        const th=pos.getX(j)/(R+r),ph=pos.getY(j)/r,rr=r+pos.getZ(j),rho=R+rr*Math.cos(ph);
-        if(Math.abs(Math.hypot(pos.getX(j),pos.getY(j))-P.neck)<.001){
-          const y=pos.getX(j),z=pos.getY(j);
-          pos.setXYZ(j,Math.sqrt((R+Math.sqrt(rr*rr-z*z))**2-y*y),y,z);
-        }else pos.setXYZ(j,rho*Math.cos(th),rho*Math.sin(th),rr*Math.sin(ph));
-      }
-      patch.computeVertexNormals();
-      const rim=seq(65,j=>span+(Math.PI-span)*j/32);
-      const points=(a,q)=>[R+q*Math.cos(a),q*Math.sin(a)];
-      return merge([arc([...rim.map(a=>points(a,r+t)),...rim.reverse().map(a=>points(a,r))],-30,60),patch]);
+    // Plasma: a circular torus. The page draws its light, so only the outer surface matters.
+    const pl=piece('plasma','Confined plasma',{lift:8});
+    const P=D.plasma,sk=[],sn=[],si=[],N=80,M=144;
+    for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){
+      const t=i/N*2*Math.PI,f=j/M*2*Math.PI,ct=Math.cos(t),cf=Math.cos(f),sf=Math.sin(f);
+      sk.push((P.R+P.a*ct)*cf,(P.R+P.a*ct)*sf,P.a*Math.sin(t));sn.push(ct*cf,ct*sf,Math.sin(t));
+      if(i<N&&j<M){const a=i*(M+1)+j,b=a+M+1;si.push(a,a+1,b,b,a+1,b+1)}
     }
-    const bay=wallBay();
-    for(let j=0;j<6;j++){
-      const angle=j*60;
-      display(add(wall,bay.clone().rotateZ(angle*DEG),'steel',{sub:'Vessel wall'}),zone(angle)?'front':'back');
+    add(pl,geometry(sk,sn,si),'plasma',{sub:'Plasma edge'});
+
+    // Graphite tiles: one ring of 28, repeated 72 times round the torus.
+    const T=D.tiles,tl=piece('tiles','Tile lining');
+    const pitch=360/T.rings,pol=360/T.per,gt=T.gap/T.r1/DEG/2,half=width(T.gap/2,T.r1);
+    const tileRing=merge(seq(T.per,k=>patch(T.r0,T.r1,k*pol+gt,(k+1)*pol-gt,t=>half(t),t=>pitch-half(t),4,2)));
+    const ringAt=seq(T.rings,k=>END-360+k*pitch).map(a=>(a+360)%360);
+    for(const front of [false,true])
+      addInst(tl,tileRing,'graphite',ringAt.filter(a=>inCut(a+pitch/2,C.tiles)===front).map(turn),{sub:'Graphite tiles',mode:front?'peel':'back'});
+
+    // A closed torus wall in two lengths: the part the cutaway keeps, and the part it takes.
+    function wall(pc,r0,r1,from,tone,sub){
+      add(pc,patch(r0,r1,0,360,END-360,from,90),tone,{sub,mode:'back'});
+      add(pc,patch(r0,r1,0,360,from,END,90),tone,{sub,mode:'peel'});
     }
-    // Circular TF cases, with the winding band visible between the two side rails.
-    const C=D.tf;
-    const wheel=(a,b,w,off=0)=>arc(band((a+b)/2,b-a,off,w,Math.min(.8,w/4)),0,360,96).rotateX(Math.PI/2).translate(R,0,0);
-    const rails=merge([wheel(C.ri,130,C.w),wheel(153,C.ro,C.w),
-      ...[-1,1].flatMap(sign=>[wheel(130,131,1.8,sign*10),wheel(152,153,1.8,sign*10)])]);
-    const winding=merge([wheel(130,153,18),...seq(5,j=>wheel(132+j*4,135.6+j*4,19))]);
-    const plates=merge([box(4,26,12,159),box(8,21,6,165)]);
-    const clips=seq(20,j=>new THREE.Matrix4().makeRotationY((j*18+9)*DEG).setPosition(R,0,0));
-    for(let j=0;j<C.n;j++){
-      const q=10+360*j/C.n,pc=station('coils','Coil at '+q+'°',q,160,20,20,zone(q));
-      add(pc,rails,'blue',{sub:'Coil case'});add(pc,winding,'bronze',{sub:'Winding pack'});
-      addInst(pc,plates,'steel2',clips,{sub:'Coil case'});
-    }
-    D.pf.forEach(([x,z],j)=>{
-      const pc=station('pf',(z>0?'Upper ':'Lower ')+(x>350?'outer':'inner')+' band',0,0,Math.sign(z)*(x>350?195:245),Math.sign(z)*14);
-      for(let k=0;k<4;k++)split(pc,band(x,24,z+(k-1.5)*5,4.85,.65),k%2?'copper':'bronze','Copper turns');
-      for(const s of [-1,1])split(pc,band(x,26,z+s*11.4,2.7), 'steel2','Copper turns');
-    });
-    const center=station('central','Machine axis',0,0,264,16);
-    add(center,merge(seq(26,j=>arc(band(53,21,(j-12.5)*14,13.7,1),0,360,72))),'copper',{sub:'Primary stack'});
-    add(center,merge([-1,1].flatMap(sign=>[arc(band(52,30,sign*186,8),0,360),arc(band(51,23,sign*193,6),0,360)])),'steel',{sub:'Primary stack'});
-    addInst(center,box(4,5,364),'steel2',seq(12,j=>turn(j*30,65)),{sub:'Primary stack'});
-    for(const sign of [-1,1]){
-      const pc=station('divCoils',sign>0?'Upper winding':'Lower winding',0,0,sign*148,sign*8);
-      for(let j=0;j<3;j++){
-        const prof=band(234,40,sign*(95+j*3.6),3.5);
-        if(sign>0)split(pc,prof,'gold','Divertor winding');else add(pc,arc(prof,0,360),'gold',{sub:'Divertor winding'});
-      }
-    }
-    function tiles(id,sub,x,z,w,h,n,tone,dz){
-      const pc=station(id,id==='upper'?'Ceiling target':'Outboard lip',0,0,dz,Math.sign(dz)*8);
+    wall(piece('vessel','Vacuum vessel'),D.vessel.r0,D.vessel.r1,C.vessel,'inconel','Vessel wall');
+
+    // Copper shell: open along the inboard midplane, and at one place round the ring, where one end laps over the other.
+    const S=D.shell,sh=piece('shell','Copper shell'),g=S.gapAt,ro=S.r1+S.insulation;
+    const slit=.35,lap=(r0,r1,f0,f1)=>patch(r0,r1,-180+slit,180-slit,f0,f1,90);
+    const sheet={sub:'Copper sheet'};
+    add(sh,lap(S.r0,S.r1,END-360,C.shell),'copper',{...sheet,mode:'back'});
+    add(sh,merge([lap(S.r0,S.r1,C.shell,g-.2),lap(S.r0,S.r1,g,END)]),'copper',{...sheet,mode:'peel'});
+    add(sh,merge([lap(ro,ro+.3,g-S.overlap,g+.5),lap(S.r1,ro,g+.2,g+.5)]),'copper2',{sub:'Overlapping end',mode:'peel'});
+    add(sh,lap(S.r1+.01,ro-.01,g-S.overlap,g+.15),'teal',{sub:'Gap insulation',mode:'peel'});
+
+    // Steel structure: an inner skin with a raised pad inside every saddle coil, so the coils lie in open grooves.
+    const F=D.structure,K=D.saddle,leg=K.w/((K.r0+K.r1)/2)/DEG,clr=.35,e=.25;
+    const inside=t=>3.75-width(K.w+clr,K.r1)(t);
+    const pads=merge([[e,45-leg-clr],[45+leg+clr,135-leg-clr],[135+leg+clr,180-e]].map(([a,b])=>patch(F.skin,F.r1,a,b,t=>-inside(t),inside,undefined,3)));
+    const cell=360/K.n;
+    for(const top of [true,false])for(const near of [false,true]){
+      const a0=F.gapAt+(near?180:0),a1=a0+180,shift=top?0:180;
+      const name=a=>Math.round(a%360)+'°';
+      const pc=piece('structure',(top?'Upper':'Lower')+' quarter, '+name(a0)+' to '+name(a1),{apart:V(0,0,top?60:-60),lift:top?6:-6});
+      const skin=(f0,f1)=>patch(F.r0,F.skin,shift+e,shift+180-e,f0,f1);
+      const o={sub:'Support skin'},back={...o,mode:'back'},cells=seq(24,k=>a0+(k+.5)*cell);
+      if(near){
+        add(pc,merge([skin(a0+.1,C.structure),skin(END,a1-.1)]),'steel',back);
+        add(pc,skin(C.structure,END),'steel',{...o,mode:'front'});
+      }else add(pc,skin(a0+.1,a1-.1),'steel',back);
+      // The lower pads are the upper ones turned about the radial axis, which keeps every face outward.
+      const flip=new THREE.Matrix4().makeRotationX(Math.PI);
       for(const front of [false,true]){
-        const angles=seq(n,j=>(j+.5)*360/n).filter(a=>zone(a)===front);
-        const tile=arc(band(x,w,z,h),0,360/n-.14,2);
-        display(addInst(pc,tile,tone,angles.map(q=>turn(q-180/n)),{sub}),front?'front':'back');
+        const list=cells.filter(a=>inCut(a,C.structure)===front).map(a=>top?turn(a):turn(a).multiply(flip));
+        if(list.length)addInst(pc,pads,'steel2',list,{sub:'Window pads',mode:front?'front':'back'});
       }
-    }
-    tiles('upper','Coated tiles',234,84,54,10,120,'steel2',110);
-    tiles('baffle','Baffle panels',287,-68,35,10,120,'teal',-103);
-    for(let j=0;j<6;j++){
-      const q=j*60,pc=station('bumpers','Inboard at '+q+'°',q,-32,45,6);
-      addInst(pc,arc(band(181,9,0,8),-10,20),'graphite',seq(14,i=>shift(0,0,8.35*(i-6.5))),{sub:'Bumper tiles'});
-    }
-    for(const [j,q] of [10,50,90,130,170].entries()){
-      const pc=station('rf',(j<3?'ICRH':'LHCD')+' at '+q+'°',q,140,-35,7);
-      const sub='Antenna face';
-      add(pc,box(14,48,90,324),'graphite',{sub});
-      addInst(pc,box(4,46,2),'gold',seq(18,i=>shift(315,0,5*i-42.5)),{sub});
-      if(j>=3)addInst(pc,box(2,2,88),'steel',seq(9,i=>shift(312,5*i-20,0)),{sub});
     }
 
-    // Illustrative flat-seal viewing joints. Shaft length 90 mm spans the
-    // 64 mm stack, 13 mm nut and 13 mm of projection.
-    const holes=seq(P.holes,j=>({x:P.bc*Math.cos(j*Math.PI/6),y:P.bc*Math.sin(j*Math.PI/6),r:.92}));
-    const axial=(g,x)=>at(g,basis(Y,Z,X,V(x,0,0)));
-    const f=P.face,b=f+P.gasket,base=R+r-1.6;
-    const pipe=axial(ring(P.bore,P.neck,f-P.t-base),base);
-    const pts=pipe.attributes.position;
-    for(let i=0;i<pts.count;i++)if(pts.getX(i)<base+.01)
-      pts.setX(i,Math.sqrt((R+Math.sqrt(r*r-pts.getZ(i)**2))**2-pts.getY(i)**2));
-    pipe.computeVertexNormals();
-    const neck=merge([pipe,axial(ring(P.bore,P.r,P.t,holes,16),f-P.t),
-      ...seq(3,j=>axial(ring(P.neck,18,1.4,[],20),f-11-3*j))]);
-    const carrier=axial(ring(P.bore,P.r,P.t,holes,16),b);
-    const pane=new THREE.CylinderGeometry(P.bore,P.bore,1.8,56).rotateZ(-Math.PI/2).translate(b+1.5,0,0);
-    const seal=axial(ring(15.1,18,P.gasket),f);
-    const screw=bolt(D.bolt).rotateZ(-Math.PI/2);
-    const nut=hexNut(2.4,1.3,.81).rotateY(Math.PI/2);
-    for(let j=0;j<6;j++){
-      const q=60*j,pc=station('ports','Window at '+q+'°',q,243,0,8,zone(q));
-      add(pc,neck,'steel',{sub:'Port neck'});
-      const frame={sub:'Window and flange',ex:V(32,0,0)};
-      add(pc,carrier,'steel2',frame);add(pc,pane,'glass',frame);
-      add(pc,seal,'copper',{sub:'Gasket',ex:V(16,0,0)});
-      addInst(pc,screw,'bolt',holes.map(h=>shift(b+P.t,h.x,h.y)),{sub:'12 bolts',ex:V(64,0,0)});
-      addInst(pc,nut,'bolt',holes.map(h=>shift(f-P.t-1.3,h.x,h.y)),{sub:'12 nuts',ex:V(-15,0,0)});
+    // Saddle coils: a closed loop on the torus, 90 degrees tall and one pitch wide.
+    const legW=width(K.w,K.r1),edge=width(.06,K.r1),lt=.03;
+    const loop=c=>merge([
+      patch(K.r0,K.r1,c-45+lt,c+45-lt,t=>-3.75+edge(t),t=>-3.75+legW(t),undefined,1),
+      patch(K.r0,K.r1,c-45+lt,c+45-lt,t=>3.75-legW(t),t=>3.75-edge(t),undefined,1),
+      ...[[c-45+lt,c-45+leg],[c+45-leg,c+45-lt]].map(([a,b])=>patch(K.r0,K.r1,a,b,t=>-3.75+legW(t),t=>3.75-legW(t),1,3))
+    ]);
+    // The inboard coils stay in place in the exploded view: moved towards the axis, neighbours would run into each other.
+    const loops=[['Outboard coil',0,V(95,0,0)],['Top coil',90,V(0,0,120)],['Inboard coil',180,V(0,0,0)],['Bottom coil',270,V(0,0,-120)]].map(([sub,c,exo])=>({sub,exo,g:loop(c)}));
+    for(let j=0;j<K.n;j++){
+      const q=j*cell,pc=piece('saddle','Set at '+q+'°',{angle:q,front:inCut(q,C.saddle)});
+      for(const {sub,exo,g} of loops)add(pc,g,'teal',{sub,exo});
     }
 
-    // One 30° sector. Instancing keeps all 15,960 blocks addressable without
-    // duplicating the vertices. Only a selected PFU needs the bored solids.
-    const pitch=360/(L.sectors*L.units);
-    const angleOf=j=>(j-(L.units-1)/2)*pitch;
-    const centres=seq(L.blocks,h=>L.R+(h-17)*L.pitch);
-    const matrices=seq(L.units,j=>centres.map(x=>turn(angleOf(j),x,L.z))).flat();
-    // Array LOD renders only the exterior envelope. Switch to true bores at PFU scale.
-    const tile=box(L.width,1,L.h);
-    matrices.forEach((m,j)=>m.scale(V(1,centres[j%35]*pitch*DEG-.05,1)));
-    const plate=arc(band(L.R,60,L.z-8,4),-14.94,29.88,16);
-    const water=merge([-1,1].map(s=>arc(band(L.R+26.2*s,8,L.z-2.6,6.8),-14.92,29.84,16)));
-    const feet=merge([-1,1].map(s=>box(6,1.8,4.7,L.R+s*14,0,L.z-3.65)));
-    const rows=seq(L.units,j=>turn(angleOf(j)));
-    const tube=merge([-1,1].map(s=>axial(ring(.6,.75,.35,[],16),L.R+s*22.025-.175).translate(0,0,L.z)));
-    const sleeve=axial(ring(.75,.85,L.width,[],16),-.6);
-    // A cut along the tube axis exposes progressively deeper bonded layers.
-    function bored(half){
-      const shape=new THREE.Shape();
-      if(!half){
-        shape.moveTo(-1.6,-1.3);shape.lineTo(1.6,-1.3);shape.lineTo(1.6,1.3);shape.lineTo(-1.6,1.3);shape.closePath();
-        const hole=new THREE.Path();hole.absarc(0,0,.85,0,Math.PI*2,true);shape.holes.push(hole);
-      }else{
-        shape.moveTo(-1.6,0);shape.lineTo(-1.6,-1.3);shape.lineTo(1.6,-1.3);shape.lineTo(1.6,0);shape.lineTo(.85,0);
-        shape.absarc(0,0,.85,0,-Math.PI,true);shape.closePath();
+    // Toroidal field coils: two halves that meet at the midplane, held by belts.
+    const B=D.tf,upright=g=>g.rotateX(Math.PI/2).translate(R,0,0);
+    const bevel=(a,b,w,c)=>[[a+c,-w/2],[b-c,-w/2],[b,-w/2+c],[b,w/2-c],[b-c,w/2],[a+c,w/2],[a,w/2-c],[a,-w/2+c]];
+    const halfTurn=s=>upright(arc(bevel(B.r0,B.r1,B.w,.6),s>0?180.35:.35,179.3,36));
+    const belts=s=>merge([-2.9,2.9].map(y=>upright(arc(box4(B.r1+.02,B.belt,y-.9,y+.9),s>0?180.5:.5,179,36))));
+    // rotateX turns the sweep over, so the half drawn from 180 degrees could be the lower one: read it from the shape.
+    const parts=[1,-1].map(s=>{const g=halfTurn(s);g.computeBoundingBox();return {up:g.boundingBox.max.z>30?1:-1,g,b:belts(s)}});
+    for(let j=0;j<B.n;j++){
+      const q=(j+.5)*360/B.n,pc=piece('tf','Coil at '+q+'°',{angle:q,front:inCut(q,C.tf)});
+      for(const {up,g,b} of parts){
+        const name=up>0?'Upper':'Lower',exo=V(0,0,190*up);
+        add(pc,g,'copper',{sub:name+' half',ex:V(0,0,34*up),exo});
+        add(pc,b,'steel2',{sub:name+' belts',ex:V(0,0,62*up),exo});
       }
-      return axial(new THREE.ExtrudeGeometry(shape,{depth:L.width,curveSegments:16,bevelEnabled:false}),-.6);
     }
-    const halfRing=(ri,ro,len)=>arc(band((ri+ro)/2,ro-ri,0,len,.003),180,180,32).applyMatrix4(basis(Y,Z,X,V(0,0,0)));
-    const whole=bored(false),half=bored(true),halfSleeve=halfRing(.75,.85,L.width);
-    const splitTube=merge([axial(ring(.6,.75,21,[],16),L.R-22.2),halfRing(.6,.75,23.4).translate(L.R+10.5,0,0)]).translate(0,0,L.z);
-    const tapeG=new THREE.BoxGeometry(44.4,1.1,.07,240,1,1),v=tapeG.attributes.position;
-    for(let j=0;j<v.count;j++){
-      const x=v.getX(j),y=v.getY(j),z=v.getZ(j),q=x*Math.PI/3;
-      v.setXYZ(j,x+L.R,y*Math.cos(q)-z*Math.sin(q),L.z+y*Math.sin(q)+z*Math.cos(q));
-    }
-    tapeG.computeVertexNormals();
-    for(let j=0;j<L.sectors;j++){
-      const q=30*j,pc=station('lower','Sector at '+q+'°',q,72,-148,10);
-      const lift=V(0,0,42),opt=sub=>({sub,ex:lift});
-      display(addInst(pc,tile,'arrayTile',matrices,opt('Tungsten monoblocks')),'array');
-      addInst(pc,feet,'steel2',rows,{sub:'Steel attachments'});
-      add(pc,water,'teal',opt('Water boxes'));
-      add(pc,plate,'steel',{sub:'Support plate',ex:V(0,0,-28)});
-      display(addInst(pc,tube,'copper',rows,opt('Cooling tube')),'array');
-      const detail=(g,tone,sub,list)=>display(addInst(pc,g,tone,list,opt(sub)),'unit');
-      const points=centres.map(x=>shift(x,0,L.z));
-      detail(whole,'tungsten','Tungsten monoblocks',points.slice(0,9));
-      detail(half,'tungsten','Tungsten monoblocks',points.slice(9));
-      detail(sleeve,'gold','Copper interlayer',points.slice(0,17));
-      detail(halfSleeve,'gold','Copper interlayer',points.slice(17));
-      detail(splitTube,'copper','Cooling tube',[shift(0,0,0)]);
-      detail(tapeG,'teal','Twisted tape',[shift(0,0,0)]);
-    }
-    // Drop degenerate triangles at closed paths, once per shared buffer.
-    const cleaned=new Set(),a0=new THREE.Vector3(),a1=a0.clone(),a2=a0.clone();
-    rootGroup.traverse(m=>{
-      if(!m.isMesh||cleaned.has(m.geometry))return;
-      const g=m.geometry,p=g.attributes.position,ix=g.index?.array,out=[];
-      cleaned.add(g);
-      for(let j=0;j<(ix?.length??p.count);j+=3){
-        const x=ix?ix[j]:j,y=ix?ix[j+1]:j+1,z=ix?ix[j+2]:j+2;
-        a0.fromBufferAttribute(p,x);a1.fromBufferAttribute(p,y).sub(a0);a2.fromBufferAttribute(p,z).sub(a0);
-        const area=a1.lengthSq()*a2.lengthSq();
-        if(area-a1.dot(a2)**2>area*1e-9)out.push(x,y,z);
+
+    // Poloidal field coils: full hoops. Those outside 1.7 m open with the cutaway.
+    const below=p=>p.map(([x,z])=>[x,-z]).reverse();
+    const soft=([a,b,c,d],k)=>[[a+k,c],[b-k,c],[b,c+k],[b,d-k],[b-k,d],[a+k,d],[a,d-k],[a,c+k]];
+    function hoop(part,outlines,tone,sub,travel){
+      const xs=outlines.flat().map(p=>p[0]),zs=outlines.flat().map(p=>p[1]);
+      const mid=a=>(Math.min(...a)+Math.max(...a))/2,wide=Math.min(...xs)>170;
+      for(const s of [1,-1]){
+        const pc=piece(part,(s>0?'Upper':'Lower')+' coil, R '+(mid(xs)/100).toFixed(2)+' m, Z '+(s>0?'+':'−')+(mid(zs)/100).toFixed(2)+' m',{apart:V(0,0,s*travel),lift:s*10});
+        const list=outlines.map(p=>s>0?p:below(p));
+        if(wide){
+          add(pc,merge(list.map(p=>arc(p,END-360,C.hoops+360-END))),tone,{sub,mode:'back'});
+          add(pc,merge(list.map(p=>arc(p,C.hoops,END-C.hoops))),tone,{sub,mode:'front'});
+        }else add(pc,merge(list.map(p=>arc(p))),tone,{sub});
       }
-      if(out.length!==(ix?.length??p.count))g.setIndex(out);
-    });
-    return {root:rootGroup,pieces,angleOf};
+    }
+    for(const [a,b,c,d] of D.magnetising)hoop('magnetising',[soft([a,b,c,d],.6)],'bronze','Copper winding',330);
+    for(const o of D.shaping)hoop('shaping',o,'copper2','Shaping turns',250);
+
+    rootGroup.traverse(m=>{if(m.isMesh&&!m.geometry.boundingBox){m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere()}});
+    return {root:rootGroup,pieces};
   }
-  root.MachineGeometry={build,D};
+
+  // The line drawing behind the overview: the coils seen from the home view.
+  function art(D){
+    const az=-68*Math.PI/180,el=26*Math.PI/180,n=(x)=>x.toFixed(1);
+    const put=(x,y,z)=>n(-x*Math.sin(az)+y*Math.cos(az))+' '+n(-(z*Math.cos(el)-(x*Math.cos(az)+y*Math.sin(az))*Math.sin(el)));
+    const curve=(k,fn)=>'M'+Array.from({length:k},(_,i)=>put(...fn(i/k*2*Math.PI))).join('L')+'Z';
+    const hoop=(r,z)=>curve(48,a=>[r*Math.cos(a),r*Math.sin(a),z]);
+    const ring=q=>curve(28,a=>[(D.R+64*Math.cos(a))*Math.cos(q),(D.R+64*Math.cos(a))*Math.sin(q),64*Math.sin(a)]);
+    return {viewBox:'-425 -300 850 600',svg:
+      '<path d="'+Array.from({length:24},(_,j)=>ring((j+.5)*Math.PI/12)).join('')+'"/>'
+      +'<path class="stack" d="'+[125,85,45,0,-45,-85,-125].map(z=>hoop(Math.abs(z)>100?152:115,z)).join('')+'"/>'
+      +'<path class="bands" d="'+[127,-127].map(z=>hoop(404,z)).join('')+'"/>'};
+  }
+  root.MachineGeometry={build,D,art};
 })(globalThis);

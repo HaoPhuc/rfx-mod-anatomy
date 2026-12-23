@@ -352,6 +352,17 @@ if (JOINTSDATA) {
   });
 }
 
+section(`${docsName}.UI`, () => {
+  const ui = DOCS.UI;
+  if (!ui) return;
+  checkTag(ui.aboutTags, 'UI about');
+  checkIdList(ui.keyRefs, 'UI key figure sources');
+  for (const g of ui.guide || []) if (g.tags) checkTag(g.tags, `guide "${g.name}"`); else fail(`guide "${g.name}": no tags`);
+  if (ui.chart) checkTag(ui.chart.tags, 'UI chart');
+  for (const [part, row] of ui.keyFigures || []) if (!partById.get(part)?.specs.some((r) => r[0] === row)) fail(`key figure "${row}": no such row in ${part}`);
+  for (const id of ui.install || []) if (!DOCS.ORDER?.[id]) fail(`install lists "${id}", which has no ORDER`);
+});
+
 section('citations', () => {
   for (const f of citeFiles) {
     const text = fs.readFileSync(f, 'utf8');

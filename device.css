@@ -1,4 +1,4 @@
-/* WEST record and section controls inside the shared workbench. */
+/* RFX-mod record and section controls inside the shared workbench. */
 #strip .brand .coil-mark{filter:none}
 #inspPanel[data-tab=machine] > #inspBody{position:relative;isolation:isolate}
 #inspPanel .winding{
@@ -151,7 +151,6 @@
  .workbench .top .brand{gap:4px}
  #card #isobar .isorow{justify-content:center}
  #card #isobar #bDone{margin-left:0}
- #card #unitNav{flex-basis:100%;justify-content:center}
 }
 #inspPanel .part-no{line-height:1.35}
 #card #toolbar #plasmaSwitch{cursor:pointer}
@@ -202,3 +201,13 @@
  .blueprint #card.inspecting #toolbar{inset:26px 26px auto}
  .blueprint #card.inspecting .triad{top:calc(var(--bar-height) + 10px)}
 }
+
+/* Lawson chart in the run guide. */
+#inspBody .lawson{margin:20px 0 8px}
+#inspBody .lawson svg{display:block;width:100%;height:auto;overflow:visible}
+#inspBody .lawson text{fill:var(--ink);font:500 12px/1 var(--sans)}
+#inspBody .lawson .grid{stroke:var(--edge);stroke-width:1}
+#inspBody .lawson .other{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+#inspBody .lawson .here{fill:var(--hi)}
+#inspBody .lawson .here-t{font-weight:700}
+#inspBody .lawson .lawson-y,#inspBody .lawson figcaption{font:400 13px/1.45 var(--sans);color:var(--muted);margin:0 0 6px}

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WEST Tokamak · Interactive anatomy</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-21 -21 42 42' fill='none'%3E%3Crect x='-21' y='-21' width='42' height='42' rx='9' fill='%23121821'/%3E%3Ccircle r='13.8' stroke='%23f0f5ff' stroke-width='9.6' pathLength='18' stroke-dasharray='.65 .35'/%3E%3Ccircle r='5' stroke='%23ff994f' stroke-width='4'/%3E%3C/svg%3E">
+<title>RFX-mod · Interactive anatomy</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-21 -21 42 42' fill='none'%3E%3Crect x='-21' y='-21' width='42' height='42' rx='9' fill='%23121821'/%3E%3Ccircle r='15.5' stroke='%23f0f5ff' stroke-width='4.4' pathLength='4' stroke-dasharray='.86 .14' stroke-dashoffset='.43'/%3E%3Ccircle r='10' stroke='%23ff994f' stroke-width='2.6'/%3E%3Ccircle cx='2.6' cy='-1.6' r='4.2' fill='%23f6509e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="workspace.css">
 <link rel="stylesheet" href="device.css">
@@ -20,16 +20,10 @@
     <div class="ts-r1">
       <div class="brand">
         <svg class="coil-mark" viewBox="-21 -18 42 36" fill="none" aria-hidden="true">
-          <g class="cm-vessel" stroke-linecap="butt">
-            <circle r="13.9" transform="translate(0 -3.4) scale(1 .68)" stroke-width="9.4" pathLength="18" stroke-dasharray=".65 .35" stroke-dashoffset="-.175"/>
-            <path d="M-17.5-2v7M-14 .5V9M-8 3v9M0 4v9M8 3v9M14 .5V9M17.5-2v7" stroke-width="3.1"/>
-          </g>
-          <g class="cm-coil" stroke-width="2.4">
-            <ellipse cy="-5.5" rx="4.3" ry="1.9"/>
-            <path d="M-4.3-5.5v4q4.3 3.5 8.6 0v-4M-18.5 3.5c4 14 33 14 37 0M-18.5-3c4 14 33 14 37 0"/>
-          </g>
+          <g class="cm-vessel" stroke-width="4.2"><circle r="15" pathLength="4" stroke-dasharray=".86 .14" stroke-dashoffset=".43"/></g>
+          <g class="cm-coil" stroke-width="2.4"><circle r="9.6"/><circle cx="2.4" cy="-1.4" r="2.6" stroke-width="3.4"/></g>
         </svg>
-        <h1>WEST<span class="sr-only"> Phase 2 · Anatomy of a superconducting tokamak</span></h1>
+        <h1>RFX-mod<span class="sr-only"> · Anatomy of a reversed-field pinch</span></h1>
       </div>
       <nav class="ts-tabs" aria-label="Study workspace">
         <button type="button" id="tsExplore" aria-label="Study overview" aria-controls="inspBody" aria-current="page">Study</button>
@@ -213,9 +207,9 @@ const srcById = new Map(DOCS.SOURCES.map((s) => [s.id, s]));
 const slug = (t) => String(t).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 // ---------- Evidence: every value carries a tag, and the page says what each tag means ----------
-const TAGS = { measured: 'Photo measurement', photo: 'Photo estimate', std: 'Standard reference', derived: 'Derived', assumed: 'Assumed', awaiting: 'Awaiting owner data', verify: 'To verify' };
-const TAG_KEY = { measured: 'measured on a photo whose scale was fitted to parts of known size (method in MEASUREMENTS.md)', photo: 'estimated from photographs', std: 'follows from a published standard; the machine\'s own part is not published',
-  derived: 'worked out from tagged values', assumed: 'picked for the drawing; the real part may differ', awaiting: 'no source gives it; the owner has been asked',
+const TAGS = { measured: 'Photo measurement', photo: 'Photo estimate', std: 'Standard reference', derived: 'Derived', assumed: 'Assumed', awaiting: 'Awaiting a source', verify: 'To verify' };
+const TAG_KEY = { measured: 'measured on a photo whose scale was fitted to parts of known size', photo: 'estimated from photographs', std: 'follows from a published standard; the machine\'s own part is not published',
+  derived: 'worked out from tagged values', assumed: 'picked for the drawing; the real part may differ', awaiting: 'not found in any source opened for this page',
   verify: 'drafted (or the starter\'s demonstration value) and not yet read on its source; must not survive into a shared page' };
 const tagLabel = (t) => (srcById.has(t) ? `Published · ${t}` : TAGS[t] || t);
 // A tag is a source id, an evidence word, or a list of them (['S7', 'verify'] while a drafted value waits to be read).
@@ -272,7 +266,9 @@ function checkData(subNames) {
     if (!l.length) console.error(`No tag on ${where}`);
     for (const t of l) if (!tagOk(t)) console.error(`Unknown tag "${t}" on ${where}`);
   }
-  const cited = new Set([...allRows().flatMap((r) => (r[1] == null ? [] : tagList(r[1]))), ...DOCS.PARTS.flatMap((p) => p.sources || [])]);
+  const cited = new Set([...allRows().flatMap((r) => (r[1] == null ? [] : tagList(r[1]))), ...DOCS.PARTS.flatMap((p) => p.sources || []),
+    ...UI.aboutTags, ...UI.keyRefs, ...UI.guide.flatMap((g) => g.tags || []), ...(UI.chart ? UI.chart.tags : [])]);
+  for (const t of cited) if (!tagOk(t)) console.error(`Unknown tag "${t}"`);
   for (const s of DOCS.SOURCES) {
     if (!cited.has(s.id) && !s.background) console.error(`Source ${s.id} is cited by nothing: cite it, or mark it background: true`);
     if (!s.who || !s.title) console.error(`Source ${s.id} needs who published it and a title`);
@@ -859,7 +855,7 @@ function shownMesh(m){
  const pc=m.userData.piece,mode=m.userData.mode,id=m.userData.part;
  if(hiddenParts.has(id) && iso.part!==id)return false;
  if(id==='plasma' && (!state.plasma||state.explode||iso.part) && iso.part!=='plasma')return false;
- if (!iso.part && state.cut&&!state.explode && (mode==='front'||pc.userData.front) && state.select!==id)return false;
+ if (!iso.part && state.select!==id && (mode==='peel' ? state.cut||state.explode : state.cut&&!state.explode && (mode==='front'||pc.userData.front)))return false;
  return true;
 }
 // Project the actual mesh vertices and instance bounds. A rotated world box
@@ -870,6 +866,7 @@ function bounds(list,at=goal){
  for(const pc of list)for(const m of pc.children){
    if(!shownMesh(m))continue;
    const o=pieceGoal(pc).addScaledVector(m.userData.ex,iso.apartSpread*subOff(pc,m.userData.sub));
+   if(m.userData.exo&&state.explode)o.addScaledVector(m.userData.exo,state.spread);
    matrix.copy(pc.parent.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(o.x,o.y,o.z));
    if(m.isInstancedMesh){
      const b=m.boundingBox;
@@ -982,7 +979,9 @@ function boxOfPiece(pc, atRest = false) {
   pc.traverse((m) => {
     if (!m.isMesh) return;
     const k = atRest ? 0 : iso.apartSpread * subOff(pc, m.userData.sub);
-    b.union(m.userData.restBox.clone().translate(off.clone().addScaledVector(m.userData.ex, k).applyQuaternion(pc.userData.q)));
+    const move = off.clone().addScaledVector(m.userData.ex, k);
+    if (m.userData.exo && state.explode && !atRest) move.addScaledVector(m.userData.exo, state.spread);
+    b.union(m.userData.restBox.clone().translate(move.applyQuaternion(pc.userData.q)));
   });
   return b;
 }
@@ -1609,7 +1608,7 @@ function setupInput(){
 
 function specTable(rows) {
   const t = el('table');
-  // An 'awaiting' row has no value (null): its chip alone says "Awaiting owner data", on screen and in print.
+  // An 'awaiting' row has no value (null): its chip alone says "Awaiting a source", on screen and in print.
   for (const [label, value, tg] of rows) { const tr = el('tr'), td = el('td', 'num', value == null || tagList(tg).includes('awaiting') ? '' : value); td.append(...chips(tg)); tr.append(el('td', '', label), td); t.append(tr); }
   return t;
 }
@@ -2022,11 +2021,11 @@ function frame() {
     if (t >= u.dHold) u.dp = follow(u.dp, iso.part === u.part ? 1 : 0, 3.2); else active = true;
     u.tp = follow(u.tp, takenApart(pc) ? 1 : 0, 4.5);
     if (all || u.dp !== d0) { pc.position.copy(u.detach).multiplyScalar(ease(u.dp)).addScaledVector(u.apart, ease(state.ep) * state.spreadNow); moving = true; }
-    if (u.tp > 0 || t0 > 0) {
+    if (u.tp > 0 || t0 > 0 || (u.exo && all)) {
       pc.traverse((m) => {
         if (!m.isMesh) return;
         const s0 = m.userData.sp, s = follow(s0, subOff(pc, m.userData.sub), 4.5);
-        if (s !== s0 || u.tp !== t0 || all) { m.userData.sp = s; m.position.copy(m.userData.ex).multiplyScalar(ease(u.tp) * iso.apartNow * ease(s)); moving = true; }
+        if (s !== s0 || u.tp !== t0 || all) { m.userData.sp = s; m.position.copy(m.userData.ex).multiplyScalar(ease(u.tp) * iso.apartNow * ease(s)); if (m.userData.exo) m.position.addScaledVector(m.userData.exo, ease(state.ep) * state.spreadNow); moving = true; }
       });
     }
   }
