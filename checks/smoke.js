@@ -1,4 +1,4 @@
-// smoke.js: the starter's core promises, one PASS or FAIL line each. Grow this file with the page.
+// smoke.js: the core promises of the page, one PASS or FAIL line each.
 const D = A.docs;
 
 // Data. Every part on the list is drawn, and values still to verify are counted out loud, never hidden.
@@ -19,7 +19,7 @@ A.setMode('cut');await settle();
 // Picking. Sweep the view: every part can be picked from home (the smallest needs near-miss picking).
 const c = document.querySelector('canvas').getBoundingClientRect(), seen = new Set();
 for (let y = c.top + 4; y < c.bottom; y += 6) for (let x = c.left + 4; x < c.right; x += 6) { const h = A.pickAt(x, y); if (h) seen.add(h.part); }
-ok(seen.has('lower')&&seen.has('plasma')&&seen.has('coils'), 'key systems picked in cutaway: '+[...seen].join(', '));
+ok(['plasma','tiles','vessel','shell','structure','saddle','tf','magnetising','shaping'].every(id=>seen.has(id)), 'key systems picked in cutaway: '+[...seen].join(', '));
 for(const part of D.PARTS.filter(p=>!seen.has(p.id))){
   A.inspect(part.id); await settle();
   for(let y=c.top+4;y<c.bottom&&!seen.has(part.id);y+=5)for(let x=c.left+4;x<c.right;x+=5){
@@ -30,7 +30,7 @@ for(const part of D.PARTS.filter(p=>!seen.has(p.id))){
 ok(seen.size===D.PARTS.length,'all systems can be picked, including obscured parts in inspection ('+seen.size+')');
 // Verify exact screen-space picking alignment (no DPR drift) and real pointermove hover accuracy.
 const pickSamples = [];
-for (const part of ['coils', 'vessel', 'plasma', 'ports']) {
+for (const part of ['tf', 'vessel', 'plasma', 'magnetising']) {
   const [sx, sy] = A.screenPointOf(part, 0);
   if (sx > c.left + 2 && sx < c.right - 2 && sy > c.top + 2 && sy < c.bottom - 2) {
     const h = A.pickAt(sx, sy);
@@ -38,7 +38,7 @@ for (const part of ['coils', 'vessel', 'plasma', 'ports']) {
   }
 }
 ok(pickSamples.length >= 2, `screen-space pick samples hit rendered geometry (${pickSamples.length})`);
-const hoverSample = ['coils', 'vessel', 'ports'].map((part) => A.screenPointOf(part, 0)).find(([sx, sy]) => sx > c.left + 2 && sx < c.right - 2 && sy > c.top + 2 && sy < c.bottom - 2 && A.pickAt(sx, sy));
+const hoverSample = ['tf', 'vessel', 'magnetising'].map((part) => A.screenPointOf(part, 0)).find(([sx, sy]) => sx > c.left + 2 && sx < c.right - 2 && sy > c.top + 2 && sy < c.bottom - 2 && A.pickAt(sx, sy));
 if (hoverSample) {
   const hitExp = A.pickAt(hoverSample[0], hoverSample[1]);
   const canvasEl = document.querySelector('canvas');
@@ -50,17 +50,17 @@ if (hoverSample) {
 }
 
 // Select writes the record and the address.
-A.select('coils'); await settle();
-ok(document.querySelector('#record h2')?.textContent.includes(D.PARTS.find((p) => p.id === 'coils').name), 'select shows the part record');
-ok(/select=coils/.test(location.hash), `select is in the address (${location.hash})`);
-// A value no source gives shows "Awaiting owner data" and no number.
+A.select('tf'); await settle();
+ok(document.querySelector('#record h2')?.textContent.includes(D.PARTS.find((p) => p.id === 'tf').name), 'select shows the part record');
+ok(/select=tf/.test(location.hash), `select is in the address (${location.hash})`);
+// A value no source gives shows "Awaiting a source" and no number.
 const wait = [...document.querySelectorAll('#record td.num')].find((td) => td.querySelector('.chip.awaiting'));
-ok(wait && wait.textContent.trim() === 'Awaiting owner data', `an awaiting row reads "Awaiting owner data" (${wait ? wait.textContent.trim() : 'none'})`);
+ok(wait && wait.textContent.trim() === 'Awaiting a source', `an awaiting row reads "Awaiting a source" (${wait ? wait.textContent.trim() : 'none'})`);
 
 // Inspect: the part alone, framed in the free rect below the bar, the rest a ghost.
-A.inspect('ports'); await settle();
-ok(A.iso.part === 'ports' && !document.getElementById('isobar').hidden, 'inspect opens the isolation bar');
-ok(inside(A.screenRectOf('ports'), freeRect()), `inspect frames every port ${fmt(A.screenRectOf('ports'))} in ${fmt(freeRect())}`);
+A.inspect('tf'); await settle();
+ok(A.iso.part === 'tf' && !document.getElementById('isobar').hidden, 'inspect opens the isolation bar');
+ok(inside(A.screenRectOf('tf'), freeRect()), `inspect frames every coil ${fmt(A.screenRectOf('tf'))} in ${fmt(freeRect())}`);
 const readCanvas = () => {
   const cv = document.createElement('canvas'); cv.width = 160; cv.height = 100;
   const ctx = cv.getContext('2d'); ctx.drawImage(document.querySelector('canvas'), 0, 0, cv.width, cv.height);
@@ -77,31 +77,31 @@ A.setGhost(true); await settle();
 // Take apart: one piece at a time, the nearest; steps come from ORDER and carry its tag.
 A.setApart(true); await settle();
 ok(A.iso.apart && A.iso.focus, `take apart picks one piece (${A.iso.focus?.userData.label})`);
-const N = D.ORDER.ports.steps.length;
+const N = D.ORDER.tf.steps.length;
 A.setStep(2); await settle();
 const cap = document.getElementById('stepCap');
 ok(!cap.hidden && cap.textContent.startsWith(`Step 2 of ${N}`), `step caption reads "${cap.textContent.slice(0, 40)}"`);
 ok(/Assumed/.test(cap.textContent), 'an assumed order says so');
-A.keep('12 bolts'); await settle();
+A.keep('Upper belts'); await settle();
 const ln = document.getElementById('leader');
 ok(ln.getAttribute('visibility') === 'visible', 'a kept sheet gets one leader line once the view is still');
 const end = [+ln.getAttribute('x2'), +ln.getAttribute('y2')], hit = A.pickAt(end[0], end[1]);
-ok(hit && hit.sub === '12 bolts', `the leader ends on the sub-part itself (${hit ? hit.sub : 'nothing'})`);
+ok(hit && hit.sub === 'Upper belts', `the leader ends on the sub-part itself (${hit ? hit.sub : 'nothing'})`);
 // The record's title and the kept sheet's header are both in view after the panel scrolled to the sheet.
 const pr = document.getElementById('inspBody').getBoundingClientRect(), vis = { left: pr.left, right: pr.right, top: Math.max(pr.top, 0), bottom: Math.min(pr.bottom, innerHeight) };
 const h2 = document.querySelector('#record h2').getBoundingClientRect(), sh = document.querySelector('.sheet header').getBoundingClientRect();
 ok(inside(h2, vis, 1) && inside(sh, vis, 1) && sh.top >= h2.bottom, `the title ${fmt(h2)} and the sheet's header ${fmt(sh)} are in view, not under each other`);
-// Sheets come from SUBMAP; '*|Gasket' serves any part with a gasket.
-ok(A.sheetKey('ports', 'Gasket') === 'gasket' && !!A.sheetKey('ports', '12 nuts'), 'sub-parts find their sheets through SUBMAP');
+// Sheets come from SUBMAP.
+ok(A.sheetKey('tf', 'Upper half') === 'tf|Upper half' && !!A.sheetKey('shell', 'Gap insulation'), 'sub-parts find their sheets through SUBMAP');
 const rec = document.getElementById('record').textContent;
-ok(/Good to know/.test(rec) && /Illustrative flat seal/.test(rec), 'the record shows the illustrative joint type and limitations');
+ok(/Good to know/.test(rec) && /The drawn size is inferred/.test(rec), 'the record says that the coil size is inferred');
 
 // Links: the address holds the state; applying it again gives the same state.
 const link = location.hash;
-ok(/part=ports/.test(link) && /apart=1/.test(link) && /step=2/.test(link) && /sheets=12-bolts/.test(link), `address carries part, apart, step, sheets (${link})`);
+ok(/part=tf/.test(link) && /apart=1/.test(link) && /step=2/.test(link) && /sheets=upper-belts/.test(link), `address carries part, apart, step, sheets (${link})`);
 A.endInspect(); await settle();
 A.applyLink(link); await settle();
-ok(A.iso.part === 'ports' && A.iso.apart && A.iso.step === 2 && A.iso.pins.includes('12 bolts'), 'the link restores the same state');
+ok(A.iso.part === 'tf' && A.iso.apart && A.iso.step === 2 && A.iso.pins.includes('Upper belts'), 'the link restores the same state');
 
 // Themes: all 4 MinimaK workbench themes are shipped and reachable by link.
 ok(A.shipped.length === 4 && A.shipped.join(',') === 'lab,greyscale,blueprint,dark', `4 shipped themes (${A.shipped.join(', ')})`);
@@ -114,7 +114,7 @@ for (const name of ['dark','lab','greyscale','blueprint']) {
   await settle();
   ok(document.activeElement.dataset.look===name && document.documentElement.dataset.theme===name && location.hash.includes('theme='+name), 'arrow key switches appearance to '+name);
   ok(JSON.stringify(A.goal)===initialCamera,name+' keeps the camera');
-  ok(A.iso.part==='ports' && A.iso.step===2 && A.iso.pins.includes('12 bolts'),name+' keeps the inspected part and its sheet');
+  ok(A.iso.part==='tf' && A.iso.step===2 && A.iso.pins.includes('Upper belts'),name+' keeps the inspected part and its sheet');
 }
 document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
 ok(document.getElementById('looks').hidden && document.activeElement===cube,'Escape closes appearance and returns focus');

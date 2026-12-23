@@ -1,4 +1,4 @@
-// WEST fixture. Adapt the hue and emission regions to the target discharge.
+// The plasma glow. No opened source describes its colour, so this tests the drawing choice only.
 const plasma = A.piecesOf.get('plasma')[0].children[0];
 A.setMode('explode');
 await settle();
@@ -25,7 +25,7 @@ function checkGlow(theme) {
     if (r > 125 && r - g > 43 && r - b > 18 && b - g > 15) pink++;
     if (r > 187 && b > 177 && Math.min(b, r) - g > 8) bright++;
   }
-  ok(pink > 500 && bright > 100, theme + ' shows WEST pink emission and pale highlights (' + pink + ', ' + bright + ')');
+  ok(pink > 500 && bright > 100, theme + ' shows the pink edge and the pale helix (' + pink + ', ' + bright + ')');
 }
 checkGlow('Colour');
 for (const theme of ['greyscale', 'blueprint', 'dark', 'lab']) {

@@ -1,5 +1,5 @@
 {
-  "entry": "WEST.html",
+  "entry": "RFX-mod.html",
   "localFile": true,
   "scenarios": [
     {
@@ -18,7 +18,7 @@
         {
           "jsFile": [
             "common.js",
-            "west.js"
+            "rfx.js"
           ]
         }
       ]

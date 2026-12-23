@@ -5,7 +5,7 @@
     ['Radii of the walls','Active feedback recovery from disruptions in RFX-mod','arXiv 1503.00852','https://arxiv.org/pdf/1503.00852#page=3','2015','Radii and time constants of vessel, shell and structure (pp. 3–4), saddle coil turns and tokamak field (p. 31).'],
     ['Rebuild 2004','RFX: new tools for real-time MHD control (FT/P7-9)','IAEA, 20th Fusion Energy Conference','https://www-pub.iaea.org/MTCD/Meetings/PDFplus/fusion-20-preprints/FT_P7-9.pdf#page=3','2004','Copper shell, its gaps and overlap, saddle coils and their place under the toroidal coils (p. 3), the fire (p. 1).'],
     ['Active control 2006','Recent results from real-time active control of MHD modes in RFX-mod (FT/P5-1)','IAEA, Fusion Energy Conference 2006','https://www-pub.iaea.org/MTCD/Meetings/FEC2006/ft_p5-1.pdf#page=2','2006','Saddle coil radius, centres and ratings, one amplifier per coil, sensors (pp. 1–3), design pulse (p. 7).'],
-    ['First results 2006','RFX-mod first results (EX/7-3)','IAEA, Fusion Energy Conference 2006','https://www-pub.iaea.org/MTCD/Meetings/FEC2006/ex_7-3.pdf#page=2','2006','Shell gaps and graphite tiles (p. 2).'],
+    ['First results 2006','RFX-mod first results (EX/7-3)','IAEA, Fusion Energy Conference 2006','https://www-pub.iaea.org/MTCD/Meetings/FEC2006/ex_7-3.pdf#page=2','2006','Shell gaps, and the drop of the shell time constant from 450 to 50 ms (p. 2).'],
     ['Results overview 2010','RFX-mod overview (OV/5-3Ra)','IAEA, Fusion Energy Conference 2010','https://www-pub.iaea.org/mtcd/meetings/PDFplus/2010/cn180/cn180_papers/ov_5-3ra.pdf#page=2','2010','Ohmic heating (p. 2), tokamak pulses (p. 3), electron temperature (pp. 4 and 12).'],
     ['Vessel complex','The new vessel complex for the RFX-mod2 experiment, abstract record','CNR ExploRA','https://explore.cnr.it/resource/item/387432','2023','Material and thickness of the RFX-mod vessel, shell and support structure. Only the abstract was read.'],
     ['Vacuum system','The vacuum and gas inlet systems for the RFX fusion experiment, abstract record','CNR ExploRA','https://explore.cnr.it/resource/item/127631','1990','Vessel radius 0.475 m, 2016 graphite tiles, pumping groups of the original RFX. Only the abstract was read.'],
@@ -17,7 +17,7 @@
     ['Upgrades page','Upgrades from RFX-mod to RFX-mod2','Consorzio RFX','https://www.igi.cnr.it/en/?p=7330','Undated','Thickness of the old aluminium shell, vessel alloy.'],
     ['Operation dates','RFX','CNR-ISTP','https://www.istp.cnr.it/?p=1481','Undated','Operation from 1992 to 1999 and from 2004 to 2016.'],
     ['Pinch parameters','Hybrid reactors based on RFP, slides','ENEA event, R. Piovan','https://eventi.enea.it/images/presentazioni2024/2024_12_11_funfi_it/3_R._Piovan.pdf#page=5','2024-12-11','Toroidal field on the axis and at the edge, density range (p. 5). The slide names no discharge.'],
-    ['Lawson survey','Progress toward fusion energy breakeven and gain as measured against the Lawson criterion','arXiv 2105.10954','https://arxiv.org/pdf/2105.10954#page=24','2021','Density, temperature and confinement time by discharge (Table VII, p. 24), lowest triple product for ignition (Table III).'],
+    ['Lawson survey','Progress toward fusion energy breakeven and gain as measured against the Lawson criterion','arXiv 2105.10954','https://arxiv.org/pdf/2105.10954#page=24','2021','Density, temperature and confinement time by discharge (Table VII, p. 24), lowest triple product for ignition (Table III, p. 11).'],
     ['High current 2008','High current regimes in RFX-mod','Plasma Physics and Controlled Fusion 50, 124031','https://plasma2.physics.wisc.edu/pub_files/journal/Valisa638.pdf#page=9','2008','The 2.5 ms confinement time covers electrons only, and the ion temperature could not be estimated (p. 9).'],
     ['Magnetising winding','Design and manufacture of the RFX magnetizing winding, abstract page','Fusion Technology 15, 938–944','https://wx1.ans.org/pubs/journals/fst/a_39814','1989','40 coils in 17 blocks, 200 turns, 15 Wb, 50 kA, conductor and insulation. Only the abstract was read.'],
     ['Field shaping winding','Design development and construction of the RFX field shaping winding, abstract page','Fusion Technology 15, 1032–1038','https://wx1.ans.org/pubs/journals/fst/a_39828','1989','16 coils of 24 turns, 6.25 kA, largest diameter, supports. Only the abstract was read.'],
@@ -64,8 +64,8 @@
 
   part('shell','Copper shell','boundary',1,'#cc6637','A thin copper sheet close around the vessel. Currents induced in it push back on a plasma that starts to move, which gives the saddle coils time to act.',[
     ['Thickness','3 mm',['S3','S7']],['Inner minor radius','0.5125 m','S2'],['Shell to plasma ratio','1.11','S3'],['Ratio check','0.512 ÷ 0.459 = 1.115',d],
-    ['Time constant, vertical field','50 ms','S1'],['Time constant, long constant','100 ms','S2'],['Earlier shell','Aluminium, 5 cm',['S3','S14']],['Earlier ratio','1.24','S3']
-  ],'The two time constants describe the same shell: the second definition gives twice the first. The thick shell of the first RFX held the plasma for about ten times longer, but could not be adjusted.','spec');
+    ['Time constant, vertical field','50 ms','S1'],['Time constant, long constant','100 ms','S2'],['Earlier shell','Aluminium, 5 cm',['S3','S14']],['Earlier ratio','1.24','S3'],['Earlier time constant','450 to 500 ms',['S1','S5']]
+  ],'The two time constants describe the same shell: the second definition gives twice the first. A changing field needed about ten times longer to get through the thick shell of the first RFX.','spec');
   sheet('shell','Copper sheet',[['Gap round the ring','1',['S3','S5']],['Gap along the ring','1',['S3','S5']],['Side of the long gap','Inboard midplane',a],['Outer minor radius','512.5 + 3 = 515.5 mm',d]],'The gaps stop currents from flowing all the way round. A 2010 paper mentions two gaps round the ring. The 2004 and 2006 papers describe the hardware and give one.');
   sheet('shell','Overlapping end',[['Overlap','23° along the ring','S3'],['Place on the ring','Front side',a],['Joining step','Simplified',a]],'One end of the sheet laps over the other, so the gap leaves less of a hole in the shielding.');
   sheet('shell','Gap insulation',[['Thickness','2 mm','S3'],['Material',null,u]],'It keeps the two overlapping ends apart electrically.');
@@ -120,7 +120,7 @@
     ['magnetising','plasma','The changing flux drives the plasma current without contact.','S23'],
     ['tf','plasma','These coils act on the field that runs along the ring.','S2'],
     ['tf','structure','The rings enclose the structure. Their mounts were not found and are not drawn.',a],
-    ['shaping','tf','The nearest shaping coil clears the drawn toroidal belts by about 4 mm.',d],
+    ['shaping','tf','The nearest shaping coil clears the drawn toroidal belts by about 3 mm.',d],
     ['shaping','magnetising','Both windings are sets of horizontal hoops. The magnetising coils lie further out.','S21']
   ].map(([x,y,n,tag])=>{for(const p of PARTS)if([x,y].includes(p.id))p.connects.push(p.id===x?y:x);return[x,y,n,[].concat(tag)]});
   const ORDER={
@@ -159,13 +159,13 @@
     name:'RFX-mod',model:'2004–16',kind:'Reversed-field pinch',place:'Consorzio RFX, Padova, Italy',
     about:'RFX-mod confined a plasma with a field made mostly by the plasma current. Its 192 saddle coils corrected the field at the wall during the pulse. The machine now serves as the base for RFX-mod2.',
     aboutTags:['S1','S4','S15'],
-    example:{label:'Look at the wall layers',hash:'#view=-104,14,8.5,120.6,-178.5,8'},
+    example:{label:'Look at the wall layers',hash:'#view=-112,12,16,178,-119,36'},
     guideTitle:'How RFX-mod works',
     guideIntro:'Follow these steps to see how the machine makes, holds and controls a pinch.',
     guide:[
-      {name:'The pinch',hash:'#cut=1',text:'The magnetising winding drives up to 2 MA through the plasma. The field of this current squeezes the plasma and also heats it. A tokamak with a similar current needs a toroidal field about ten times stronger.',tags:['S1','S6','S13']},
+      {name:'The pinch',hash:'#cut=1',text:'The magnetising winding drives up to 2 MA through the plasma. The field of this current squeezes the plasma and also heats it. RFX-mod reaches currents like those of large tokamaks, with a toroidal field ten times smaller.',tags:['S1','S6','S13']},
       {name:'Field reversal',hash:'#part=tf',text:'At the edge the toroidal field points the other way: 1.9 T on the axis and −20 mT at the edge on one published slide. This reversal gives the pinch its name.',tags:['S16']},
-      {name:'The wall layers',hash:'#view=-104,14,8.5,120.6,-178.5,8',text:'From the plasma outwards: graphite tiles, the vessel, the copper shell, the steel structure and the saddle coils in its grooves. The shell is only 3 mm thick.',tags:['S2','S3','S7','S8']},
+      {name:'The wall layers',hash:'#view=-112,12,16,178,-119,36',text:'From the plasma outwards: graphite tiles, the vessel, the copper shell, the steel structure and the saddle coils in its grooves. The shell is only 3 mm thick.',tags:['S2','S3','S7','S8']},
       {name:'Feedback control',hash:'#part=saddle',text:'The shell slows an instability for tens of milliseconds. In that time the sensors see it, and each of the 192 saddle coils gets its own current to cancel it.',tags:['S3','S4']},
       {name:'The helical state',hash:'#part=plasma',text:'At high current the plasma can settle into a helix that turns seven times along the ring. The core then reaches about 1 keV. The drawn helix shows the hot region and not visible light.',tags:['S1','S27']},
       {name:'Running as a tokamak',text:'The same machine also ran as a tokamak, at 120 kA for up to 1.2 s with 0.55 T. With an electrode at the edge it reached a high confinement state.',tags:['S2','S6','S29']},

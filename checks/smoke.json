@@ -55,7 +55,7 @@
           "js": "return (!__app.iso.focus && __app.iso.part ? 'PASS' : 'FAIL') + ' Esc 3 shows every piece again'"
         },
         {
-          "js": "return (__app.iso.pins.includes('12 bolts') ? 'PASS' : 'FAIL') + ' Esc never closes a kept sheet'"
+          "js": "return (__app.iso.pins.includes('Upper belts') ? 'PASS' : 'FAIL') + ' Esc never closes a kept sheet'"
         },
         {
           "keys": [
@@ -63,7 +63,7 @@
           ]
         },
         {
-          "js": "return (!__app.iso.part && __app.state.select === 'ports' ? 'PASS' : 'FAIL') + ' Esc 4 leaves inspect, part still selected'"
+          "js": "return (!__app.iso.part && __app.state.select === 'tf' ? 'PASS' : 'FAIL') + ' Esc 4 leaves inspect, part still selected'"
         },
         {
           "keys": [
@@ -109,7 +109,7 @@
       "dpr": 2,
       "mobile": true,
       "reduced": true,
-      "hash": "#part=coils",
+      "hash": "#part=saddle",
       "steps": [
         {
           "jsFile": [
@@ -151,7 +151,7 @@
     },
     {
       "name": "workspace", "w": 1440, "h": 900, "reduced": true,
-      "steps": [{"jsFile":["common.js","settled.js"]},{"shot":"assembled"},{"jsFile":["common.js","workspace.js"]},{"shot":"workspace-pfu"}]
+      "steps": [{"jsFile":["common.js","settled.js"]},{"shot":"assembled"},{"jsFile":["common.js","workspace.js"]},{"shot":"workspace-saddle"}]
     },
     {
       "name": "motion",
@@ -159,15 +159,15 @@
       "h": 800,
       "steps": [
         {
-          "js": "__app.inspect('ports'); const t0 = performance.now(); let n = 0, worst = 0, last = t0; while (performance.now() - t0 < 1500) { await new Promise(r => requestAnimationFrame(r)); const t = performance.now(); worst = Math.max(worst, t - last); last = t; n++; } const fps = n / 1.5; return [(__app.iso.part === 'ports' ? 'PASS' : 'FAIL') + ' inspect with motion on', (fps >= 30 ? 'PASS' : 'WARN') + ` ${fps.toFixed(0)} fps during the glide, worst frame ${worst.toFixed(0)} ms`];"
+          "js": "__app.inspect('tf'); const t0 = performance.now(); let n = 0, worst = 0, last = t0; while (performance.now() - t0 < 1500) { await new Promise(r => requestAnimationFrame(r)); const t = performance.now(); worst = Math.max(worst, t - last); last = t; n++; } const fps = n / 1.5; return [(__app.iso.part === 'tf' ? 'PASS' : 'FAIL') + ' inspect with motion on', (fps >= 30 ? 'PASS' : 'WARN') + ` ${fps.toFixed(0)} fps during the glide, worst frame ${worst.toFixed(0)} ms`];"
         },
         {
-          "shot": "motion-ports"
+          "shot": "motion-coils"
         }
       ]
     },
     {
-      "name": "WEST",
+      "name": "rfx",
       "w": 1366,
       "h": 768,
       "reduced": true,
@@ -175,11 +175,11 @@
         {
           "jsFile": [
             "common.js",
-            "west.js"
+            "rfx.js"
           ]
         },
         {
-          "shot": "west-sector"
+          "shot": "rfx-wall"
         }
       ]
     },
