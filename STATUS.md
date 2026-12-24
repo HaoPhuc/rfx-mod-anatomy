@@ -19,4 +19,3 @@ Date: 2026-12-24. This file is for whoever continues the work.
 ## Left
 
 - Not tested: Firefox, Safari, a real phone, voice and hand input, printed Install sheets.
-- `href` and `repo` in `hub/hub-entry.json` do not hold the published addresses yet.
