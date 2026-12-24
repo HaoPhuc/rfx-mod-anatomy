@@ -19,6 +19,21 @@ by('openInsp').click(); await settle();
 A.endInspect(); A.applyLink(link); await settle(); ok(cam() === zoomed, 'the link brings the zoom back');
 A.endInspect(); by('bHome').click(); await settle();
 
+// Sheets never take the zoom from the user, and the page frames the part beside them.
+{
+  const part = Object.keys(D.ORDER)[0], subs = [...new Set(A.piecesOf.get(part)[0].children.map((m) => m.userData.sub))];
+  A.inspect(part); A.setApart(true); await settle(); A.keep(subs[0]); await settle();
+  ok(inside(A.screenRectOf(part), freeRect(), 3), 'the part is framed beside the first sheet');
+  A.showMe(subs[0]); await settle(); ok(/show=/.test(A.linkOf()), 'zooming to a sub-part is in the link');
+  const l = A.linkOf(), c = cam(); A.endInspect(); A.applyLink(l); await settle(); ok(cam() === c && A.linkOf() === l, 'and the link brings it back');
+  A.back(); await settle(); ok(!/show=/.test(A.linkOf()) && A.iso.apart, 'Esc first leaves that zoom');
+  wheel(); await settle(); const z = cam(); A.unkeep(subs[0]); await settle(); ok(cam() === z, 'closing a sheet keeps the zoom');
+  A.keep(subs[1]); by('bSheets').click(); by('bSheets').click(); await settle(); ok(cam() === z, 'and so do keeping one and hiding them');
+  A.unkeep(subs[1]); A.goal.az = 0; A.goal.el = 89; A.setApart(true); await settle();
+  if (!by('bTurn').hidden) { by('bTurn').click(); await settle(); ok(by('bTurn').hidden, 'Turn to see gives a view across the parts'); } else ok(true, 'the parts are seen side by side from above');
+  A.endInspect(); by('bHome').click(); await settle();
+}
+
 // Explode switched while a part is inspected.
 A.setMode('full'); A.inspect(first); await settle(); by('bExplode').click(); by('bDone').click(); await settle();
 ok(A.state.explode && framed(), 'exploded during inspection: the whole machine is framed afterwards');
@@ -65,7 +80,7 @@ const doc = by('printDoc'), order = [...doc.querySelectorAll('.ref-parts h2,.ref
 let own = null;
 for (const h of order) { if (h.tagName === 'H2') own = D.PARTS.find((p) => p.name === h.textContent)?.id; else if (![...A.piecesOf.get(own)].some((pc) => pc.children.some((m) => D.SUBDOCS[A.sheetKey(own, m.userData.sub)]?.title === h.textContent))) misplaced.push(h.textContent); }
 ok(order.filter((h) => h.tagName === 'H3').length >= Object.keys(D.SUBDOCS).length && !misplaced.length, 'the printed reference lists every sheet under its part ' + misplaced.join(', '));
-ok(D.UI.guide.every((g) => doc.textContent.includes(g.text)) && doc.textContent.includes(D.UI.chart.caption) && D.NOT_DRAWN.every((n) => doc.textContent.includes(n[1])), 'it tells the guide, the chart and what is not drawn');
+ok(D.UI.guide.every((g) => doc.textContent.includes(g.text)) && D.LAWSON.notes.every((n) => doc.textContent.includes(n[0])) && doc.textContent.includes(D.INSTALL.RELEASE.statusNote) && D.NOT_DRAWN.every((n) => doc.textContent.includes(n[1])), 'it tells the guide, the chart, the drawn joints and what is not drawn');
 ok(getComputedStyle(doc).display === 'none', 'and stays off the screen');
 dispatchEvent(new Event('afterprint')); ok(!by('printDoc'), 'and is removed after printing');
 by('tsDocs').onclick(); ok(/<html lang="en">.*name="viewport"/.test(await (await fetch(by('tsDocs').href)).text()), 'the download has a language and a viewport');

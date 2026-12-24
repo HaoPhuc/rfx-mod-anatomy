@@ -87,10 +87,10 @@ const ln = document.getElementById('leader');
 ok(ln.getAttribute('visibility') === 'visible', 'a kept sheet gets one leader line once the view is still');
 const end = [+ln.getAttribute('x2'), +ln.getAttribute('y2')], hit = A.pickAt(end[0], end[1]);
 ok(hit && hit.sub === 'Upper belts', `the leader ends on the sub-part itself (${hit ? hit.sub : 'nothing'})`);
-// The record's title and the kept sheet's header are both in view after the panel scrolled to the sheet.
+// The record's title is in view in the panel. The kept sheet's header is in the picture, in the room the framing leaves for it.
 const pr = document.getElementById('inspBody').getBoundingClientRect(), vis = { left: pr.left, right: pr.right, top: Math.max(pr.top, 0), bottom: Math.min(pr.bottom, innerHeight) };
-const h2 = document.querySelector('#record h2').getBoundingClientRect(), sh = document.querySelector('.sheet header').getBoundingClientRect();
-ok(inside(h2, vis, 1) && inside(sh, vis, 1) && sh.top >= h2.bottom, `the title ${fmt(h2)} and the sheet's header ${fmt(sh)} are in view, not under each other`);
+const h2 = document.querySelector('#record h2').getBoundingClientRect(), sh = document.querySelector('#hud .sheet header').getBoundingClientRect(), pic = document.querySelector('canvas').getBoundingClientRect();
+ok(inside(h2, vis, 1) && inside(sh, pic, 1) && sh.left >= freeRect().right - 1, `the title ${fmt(h2)} and the sheet's header ${fmt(sh)} are in view, and the part is framed beside the sheet`);
 // Sheets come from SUBMAP.
 ok(A.sheetKey('tf', 'Upper half') === 'tf|Upper half' && !!A.sheetKey('shell', 'Gap insulation'), 'sub-parts find their sheets through SUBMAP');
 const rec = document.getElementById('record').textContent;

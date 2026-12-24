@@ -1767,7 +1767,25 @@
     @page { margin: 14mm 12mm; }
     :root { color-scheme: light !important; }
     html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
-    body > :not(#printDoc) { display: none !important; }
+    html:not(.inst-open) body > :not(#printDoc) { display: none !important; }
+    html.inst-open, html.inst-open body { height: auto !important; overflow: visible !important; background: #fff !important; }
+    html.inst-open body > :not(#instPack) { display: none !important; }
+    html.inst-open #instPack { display: block; color: #000; --ink: #000; --muted: #333; --rule: #999; --line: #000; --photo: #000; --spec: #000; --sel: #000; font-family: var(--sans); }
+    #instPack .is-sheet { break-after: page; font-size: 9pt; line-height: 1.3; }
+    #instPack .is-sheet th, #instPack .is-sheet td { padding: 2px 5px; }
+    #instPack .is-sheet h4 { margin: 9px 0 3px; }
+    #instPack .is-sheet p { margin: 3px 0; }
+    #instPack .is-head { padding-bottom: 5px; }
+    #instPack .is-facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); gap: 1px 10px; }
+    #instPack .explain { display: none; }
+    #instPack .is-foot { margin-top: 8px; padding-top: 4px; font-size: 0.85em; }
+    #instPack .is-foot ul { margin: 2px 0; }
+    #instPack .is-sheet:last-child { break-after: auto; }
+    #instPack .tw { overflow: visible; }
+    #instPack tr, #instPack .is-facts, #instPack .is-head { break-inside: avoid; }
+    #instPack thead { display: table-header-group; }
+    #instPack h4 { break-after: avoid; }
+    #instPack .await { border-style: dashed; border-color: #000; color: #000; }
     #printDoc { display: block; color: #000; --ink: #000; --muted: #333; --rule: #999; --edge: #999; --chip: #fff; font: 9.5pt/1.35 var(--sans); }
     #printDoc * { color: #000 !important; background: none !important; }
     #printDoc h1, #printDoc h2, #printDoc h3 { break-after: avoid; margin: 1em 0 .3em; }

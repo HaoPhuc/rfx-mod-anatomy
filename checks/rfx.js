@@ -125,10 +125,10 @@ ok(!meet, `saddle sets stay inside their own 7.5° (${meet})`);
 
 // The chart: one main point, and its product is the arithmetic printed below it.
 A.setMode('full'); await settle();
-document.getElementById('tRun').click();
-const chart = D.UI.chart, main = chart.points.filter((p) => p.main);
-ok(main.length === 1 && Math.abs(main[0].y / (3e19 * 1 * .0025) - 1) < 1e-9 && main[0].x === 1, 'the RFX-mod point is 3e19 × 1.0 × 0.0025');
-ok(document.querySelectorAll('.lawson circle.here').length === 1 && document.querySelectorAll('.lawson circle').length === chart.points.length, 'the chart draws every point');
+document.getElementById('tChart').click();
+const chart = D.LAWSON, main = chart.points.filter((p) => p.kind === 'own');
+ok(main.length === 1 && Math.abs(main[0].n / (3e19 * 1 * .0025) - 1) < 1e-9 && main[0].t === 1, 'the RFX-mod point is 3e19 × 1.0 × 0.0025');
+ok(document.querySelectorAll('svg.lawson circle.own').length === 1 && document.querySelectorAll('svg.lawson circle').length === chart.points.length, 'the chart draws every point');
 const text = document.getElementById('inspBody').textContent;
 ok(/electron confinement time/.test(text) && /took the ion temperature from the electrons/.test(text), 'both caveats stand under the chart');
 ok(!/divertor|monoblock/i.test(document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, '')), 'no text of the example machine is left');

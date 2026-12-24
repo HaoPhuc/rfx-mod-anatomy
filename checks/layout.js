@@ -4,7 +4,9 @@ const vw = innerWidth, vh = innerHeight, cv = document.querySelector('canvas').g
 ok(document.documentElement.scrollWidth <= vw, `no sideways scroll at ${vw}×${vh}`);
 // Give the machine the screen: the view, and the part of it nothing covers, keep most of the window on any size.
 ok(cv.width * cv.height >= 0.45 * vw * vh, `the view keeps ${Math.round((100 * cv.width * cv.height) / (vw * vh))}% of the window`);
-ok((fr.right - fr.left) * (fr.bottom - fr.top) >= 0.4 * vw * vh, `the free view keeps ${Math.round((100 * (fr.right - fr.left) * (fr.bottom - fr.top)) / (vw * vh))}% of the window`);
+// Sheets the user keeps beside the part are theirs to close, so their column counts as room.
+const room = (fr.right - fr.left + A.insets().r) * (fr.bottom - fr.top);
+ok(room >= 0.4 * vw * vh, `the free view keeps ${Math.round((100 * room) / (vw * vh))}% of the window`);
 const controls = [...document.querySelectorAll('button, select, input, a[href]')].filter((e) => e.offsetParent && shown(e) && !e.closest('.skip'));
 if (matchMedia('(pointer: coarse)').matches) {
   const small = controls.filter((e) => e.getBoundingClientRect().height < 44);

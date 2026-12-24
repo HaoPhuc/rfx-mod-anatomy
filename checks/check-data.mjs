@@ -50,7 +50,7 @@ if (!docsEntry) {
   }
 }
 const [docsName, DOCS] = docsEntry;
-const jointsEntry = globals.find(([, v]) => Array.isArray(v.JOINTS));
+const jointsEntry = globals.find(([, v]) => Array.isArray(v.JOINTS)) || (DOCS.INSTALL ? ['INSTALL', DOCS.INSTALL] : null);
 const JOINTSDATA = jointsEntry ? jointsEntry[1] : null;
 const INV = invPath ? JSON.parse(fs.readFileSync(invPath, 'utf8')) : null;
 
@@ -327,6 +327,7 @@ if (JOINTSDATA) {
       if (groups.size && !groups.has(j.group)) fail(`${w}: unknown group "${j.group}"`);
       if (!Array.isArray(j.ends) || j.ends.length !== 2) fail(`${w}: needs two ends`);
       checkTag(j.tags === null ? undefined : j.tags, w);
+      if (!(j.gaps || []).length) fail(`${w}: lists no open questions for the owner`);
       for (const [part, piece] of j.pieces || []) {
         if (!partById.has(part)) fail(`${w}: unknown part "${part}"`);
         else if (INV && !INV[part]?.pieces.includes(piece)) fail(`${w}: ${part} draws no piece "${piece}"`);
@@ -334,6 +335,7 @@ if (JOINTSDATA) {
       for (const it of j.kit || []) {
         const doc = SUBDOCS[it.doc];
         if (!doc) { fail(`${w}: kit sheet "${it.doc}" is not in SUBDOCS`); continue; }
+        checkTag(it.tag, `${w}: quantity of ${it.doc}`);
         if (!Number.isInteger(it.qty) || it.qty < 1) fail(`${w}: ${it.doc} quantity must be a positive integer`);
         if (!['fitted', 'single-use'].includes(it.kind)) fail(`${w}: ${it.doc} kind must be fitted or single-use`);
         for (const r of it.rows || []) if (!(doc.rows || []).some((x) => x[0] === r)) fail(`${w}: sheet ${it.doc} has no row "${r}"`);
@@ -358,9 +360,18 @@ section(`${docsName}.UI`, () => {
   checkTag(ui.aboutTags, 'UI about');
   checkIdList(ui.keyRefs, 'UI key figure sources');
   for (const g of ui.guide || []) if (g.tags) checkTag(g.tags, `guide "${g.name}"`); else fail(`guide "${g.name}": no tags`);
-  if (ui.chart) checkTag(ui.chart.tags, 'UI chart');
   for (const [part, row] of ui.keyFigures || []) if (!partById.get(part)?.specs.some((r) => r[0] === row)) fail(`key figure "${row}": no such row in ${part}`);
-  for (const id of ui.install || []) if (!DOCS.ORDER?.[id]) fail(`install lists "${id}", which has no ORDER`);
+});
+
+section('Lawson chart', () => {
+  const L = DOCS.LAWSON;
+  if (!L) return;
+  if (L.points.filter((p) => p.kind === 'own').length !== 1) fail('the chart needs one point of kind "own"');
+  const fits = (t, n) => t >= L.t[0] && t <= L.t[1] && n >= L.n[0] && n <= L.n[1];
+  for (const p of L.points) { checkTag(p.tag, `chart point ${p.name}`); if (!fits(p.t, p.n)) fail(`chart point ${p.name} lies outside the axes`); }
+  checkTag(L.curve.tag, 'chart curve');
+  if (L.curve.points.some(([t, n]) => !fits(t, n))) fail('the chart curve leaves the axes');
+  for (const [text, refs] of L.notes) checkIdList(refs, `chart note "${text.slice(0, 30)}"`);
 });
 
 section('citations', () => {

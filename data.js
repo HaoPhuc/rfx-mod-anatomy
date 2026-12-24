@@ -172,25 +172,46 @@
       {name:'Running as a tokamak',text:'The same machine also ran as a tokamak, at 120 kA for up to 1.2 s with 0.55 T. With an electrode at the edge it reached a high confinement state.',tags:['S2','S6','S29']},
       {name:'RFX-mod2',text:'RFX-mod stopped in 2016. The new version removes the vessel and makes the steel structure vacuum tight. The shell stays at 0.512 m while the plasma grows from 0.459 to 0.490 m, so the ratio falls from 1.11 to 1.04. A project poster expects the first plasma in 2027. No report of a first plasma was found (December 2026).',tags:['S10','S11','S12','S15']}
     ],
-    chart:{
-      x:[.05,50],y:[1e14,1e22],
-      points:[
-        {x:1,y:7.5e16,name:'RFX-mod 2008',main:true,dx:10,dy:14},
-        {x:1.3,y:1.9e17,name:'MST 2009',dx:8,dy:-6},
-        {x:.09,y:9e14,name:'ZETA 1957'},
-        {x:14,y:2.9e21,name:'Ignition, D–T',dx:-9,end:true}
-      ],
-      alt:'Triple product against ion temperature. RFX-mod lies at 1 keV and 7.5 times ten to the 16. The lowest value for ignition lies at 14 keV and 2.9 times ten to the 21.',
-      xLabel:'Ion temperature (keV)',yLabel:'Triple product (keV m⁻³ s)',title:'How far from ignition?',
-      caption:'RFX-mod shot 24063: 3 × 10¹⁹ m⁻³ × 1.0 keV × 0.0025 s = 7.5 × 10¹⁶. The survey took the ion temperature from the electrons. The original paper calls 2.5 ms an electron confinement time and does not tie it to this shot. Treat the point as an estimate. The others come from the same survey.',
-      tags:['S17','S18','derived']
-    },
     keyRefs:['S1','S3','S4','S13'],
     keyFigures:[['plasma','Major radius','Major radius'],['plasma','Current reached','Plasma current'],['saddle','Coils','Saddle coils'],['shell','Thickness','Copper shell']],
     apartTurn:{tf:50},
-    install:['tf'],installNote:'Reference only. The original toroidal coils came in two halves so that they could be taken off. The order shown here is illustrative and is not a work instruction.',
     materials:[['graphite','Graphite tiles'],['inconel','Inconel vessel'],['copper','Copper shell and toroidal coils'],['steel','Steel support structure'],['steel2','Steel pads and belts'],['teal','Saddle coils and insulation'],['bronze','Magnetising winding'],['copper2','Field shaping coils']],
     voiceExample:'copper shell'
   };
-  root.MACHINE_DOCS={UI,VESSEL_VIEW,SOURCES,GROUPS,PARTS,JOINS,ORDER,SUBMAP,SUBDOCS,GLOSSARY,NOT_DRAWN};
+  // The Lawson chart. The first note says how this machine's own point was estimated.
+  const LAWSON={
+    lead:'A power plant needs hot, dense plasma that keeps its heat. The chart combines the three in one number, the triple product.',t:[.05,100],n:[1e14,1e23],
+    curve:{name:'Ignition line, D–T',label:['D–T ignition',20,2.2e22],what:'Our own calculation from the published fusion rate, for a clean 50:50 fuel. Lowest at 3.0 × 10²¹ near 14 keV',tag:'derived',
+      points:[[4.6,3.64e22],[5,1.64e22],[6,7.55e21],[7,5.26e21],[8,4.24e21],[10,3.35e21],[12,3.04e21],[14,2.95e21],[17,3.04e21],[20,3.28e21],[25,3.9e21],[30,4.74e21],[40,7.03e21],[50,1.02e22],[70,1.94e22],[100,4.22e22]]},
+    points:[
+      {name:'RFX-mod',what:'2008, shot 24063',t:1,n:7.5e16,tag:['S17','derived'],kind:'own',at:[10,14,'start']},
+      {name:'MST',what:'2009, reversed-field pinch',t:1.3,n:1.9e17,tag:'S17',kind:'ref',at:[8,-6,'start']},
+      {name:'ZETA',what:'1957, toroidal pinch',t:.09,n:9e14,tag:'S17',kind:'ref'}
+    ],
+    notes:[
+      ['RFX-mod shot 24063: 3 × 10¹⁹ m⁻³ × 1.0 keV × 0.0025 s = 7.5 × 10¹⁶. The survey took the ion temperature from the electrons.',['S17']],
+      ['The original paper calls 2.5 ms an electron confinement time and does not tie it to this shot. Treat the point as an estimate.',['S18']],
+      ['The survey gives 2.9 × 10²¹ keV s m⁻³ at 14 keV as the lowest value for ignition. Our curve agrees with it. MST and ZETA come from the same survey.',['S17']]
+    ]
+  };
+  // Install view: only joints that are drawn. Quantities are drawn quantities for one joint.
+  const coilJoint=j=>{
+    const at='Coil at '+(j+.5)*7.5+'°',from=sub=>['tf',at,sub];
+    return {id:'tf-'+String(j+1).padStart(2,'0'),group:'tf',name:at,size:'Midplane joint',side:at+', at the midplane',show:['tf',at],ends:['Upper half','Lower half'],tags:['S22'],
+      note:'The design of the original RFX joins two coil halves at the midplane with demountable joints. The joint itself is not drawn. The belts are an assumption for RFX-mod.',
+      kit:[{doc:'tf|Upper half',title:'Upper half',qty:1,kind:'fitted',tag:'S22',from:from('Upper half')},{doc:'tf|Lower half',title:'Lower half',qty:1,kind:'fitted',tag:'S22',from:from('Lower half')},
+        {doc:'tf|Upper belts',title:'Upper belt halves',qty:2,kind:'fitted',tag:'assumed',from:from('Upper belts')},{doc:'tf|Lower belts',title:'Lower belt halves',qty:2,kind:'fitted',tag:'assumed',from:from('Lower belts')}],
+      gaps:[['Joint','Type, contact surface and resistance'],['Fasteners','Thread, grade and torque'],['Belts','Whether belts are fitted on RFX-mod, and their tension'],['Cooling','Connections and limits'],['Lifting','Mass and lifting points of a coil half'],['Acceptance','Electrical test and acceptance criteria']]};
+  };
+  const INSTALL={
+    RELEASE:{status:'Reference only',rev:'Study R1',date:'2026-12-24',config:'RFX-mod study model',
+      statusNote:'These sheets list the joints that are drawn. The two-part coils and the shell overlap are published. The belts, the sizes drawn and the order of work are assumed. No source gives fasteners, seals or torques. This is not a work instruction.'},
+    GROUPS:[{id:'tf',name:'Toroidal field coils',size:'Joint between two halves'},{id:'shell',name:'Copper shell',size:'Overlap'}],
+    JOINTS:[...Array.from({length:48},(_,j)=>coilJoint(j)),
+      {id:'shell-overlap',group:'shell',name:'Shell overlap',size:'Insulated overlap',side:'One place on the ring. It is drawn at the front, which is assumed',show:['shell','Copper shell'],ends:['Copper sheet','Overlapping end'],tags:['S3'],
+        note:'One end of the sheet laps 23° over the other, with 2 mm of insulation between them. The shell is shown as a fixed assembly.',
+        kit:[{doc:'shell|Gap insulation',title:'Gap insulation',qty:1,kind:'fitted',tag:'S3',from:['shell','Copper shell','Gap insulation']}],
+        gaps:[['Insulation','Material and voltage test'],['Fixing','How the two ends are held'],['Acceptance','Insulation test and acceptance criteria']]}]
+  };
+  root.MACHINE_DOCS={UI,VESSEL_VIEW,SOURCES,GROUPS,PARTS,JOINS,ORDER,SUBMAP,SUBDOCS,GLOSSARY,NOT_DRAWN,LAWSON,INSTALL};
 })(globalThis);
