@@ -113,7 +113,8 @@ async function checkLayout(state, o = {}) {
   ok(`${state}: no text under ${cfg.minTextPx} px`, !small.length, [...new Set(small)].slice(0, 8).join(', '));
   skipNote(`${state} layout`, nSkipped);
 
-  if (cfg.view) {
+  // The Install view covers the picture on purpose, so only its text and controls are measured.
+  if (cfg.view && !window.__app?.install?.open) {
     const v = $(cfg.view);
     ok(`${state}: the 3D view is drawn`, !!v && shown(v) && R(v).width > 50 && R(v).height > 50);
     if (v && cfg.minViewShare && W > 960) {

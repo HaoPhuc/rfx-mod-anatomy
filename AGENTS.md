@@ -32,7 +32,10 @@ An interactive 3D study of RFX-mod in Padova, as it ran from 2004 to 2016, for u
 - `mode: 'front'` meshes hide in Cutaway. `mode: 'peel'` meshes hide in Explode too, so the inner layers stay visible.
 - `userData.ex` moves a sub-part when its part is taken apart. `userData.exo` moves it in the exploded view.
 - `H` hides the vacuum vessel (`VESSEL_VIEW` in `data.js`).
-- `UI` in `data.js` holds all texts of the page that belong to this machine, the guide and the Lawson chart.
+- `UI` in `data.js` holds all texts of the page that belong to this machine, and the guide.
+- `LAWSON` in `data.js` holds the Lawson chart. Its notes say how each point was estimated. The ignition line was calculated here and is tagged derived.
+- `INSTALL` in `data.js` lists only joints that are drawn. Each kit line names its piece and sub-part in `from`, and the check fails if the model does not have it. Facts that no source gives read "Awaiting owner data".
+- Kept sheets stay beside the part in `#hud`. The page moves the camera to make room only while the user has not zoomed.
 - `plasmaMaterial()` in `index.html` draws the plasma from `D.plasma`. Its helix is an illustration of the hot region (m = 1, n = 7).
 
 ## Checks

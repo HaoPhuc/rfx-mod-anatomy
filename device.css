@@ -195,6 +195,8 @@ dialog header{display:flex;align-items:center;justify-content:space-between;font
 #inspBody .setting{display:block;margin:10px 0}
 #inspBody .ref,#inspBody a{color:var(--hi-text)}
 .inst-j{overflow-wrap:anywhere}
+/* No Install text is smaller than 12 px on screen. */
+@media screen{#install :is(small,.small,.mono,.id,.chip,.await,.ev,.is-foot,legend span,legend small,thead th){font-size:max(12px,.9em)}}
 #instDoc .tw{overflow-x:auto}
 #instDoc [data-kit] table{min-width:655px}
 #instDoc [data-kit] th:first-child{width:15%}

@@ -10,8 +10,9 @@ Reference only. This model explains how the machine is built up. It is not a con
 
 1. **Cutaway** opens the front in steps. Each layer is cut a little further than the one outside it, so you see coils, saddle coils, steel structure, copper shell, vessel, tiles and plasma in one view.
 2. **Look at the wall layers** in the header goes to the face where all layers end on one plane.
-3. **Run guide** explains the pinch, the field reversal, the wall layers, feedback control, the helical state, tokamak pulses and RFX-mod2. It ends with the machine's place on a Lawson chart.
+3. **Run guide** explains the pinch, the field reversal, the wall layers, feedback control, the helical state, tokamak pulses and RFX-mod2. The **Lawson** tab beside it shows the machine's place on the way to ignition.
 4. Choose **Toroidal field coils**, then **Take apart**, to open one coil at its midplane joint.
+5. **Install** lists the 49 drawn joints and the parts at each one. It is a reference and not a work instruction.
 
 ## Controls
 
@@ -30,7 +31,13 @@ Reference only. This model explains how the machine is built up. It is not a con
 | Next and previous piece | Period and comma |
 | Ghost the other parts | G |
 | Take apart | T, for the toroidal field coils |
+| Keep a sheet beside the part | Click a sub-part. Click again to close it |
+| Show or hide the kept sheets | S |
+| Zoom to the sub-part | Z, or the target on its sheet |
+| Magnifier | L while a part is inspected |
 | Go back one level | Esc, and Backspace after following a connection |
+| Joints and kit list | Install in the header. Print or save as PDF, or download a CSV file |
+| Text size | Settings, up to 2× |
 | Share the view | Copy link |
 
 The cube menu changes the appearance: Colour, Greyscale, Blueprint or Hologram.
@@ -70,7 +77,7 @@ Points to know when you use a number:
 
 | File | Content |
 | --- | --- |
-| `data.js` | Sources, values, part records, guide, chart, glossary, omissions |
+| `data.js` | Sources, values, part records, guide, Lawson chart, drawn joints, glossary, omissions |
 | `machine.js` | Geometry in centimetres, Z up |
 | `index.html` | Viewer: camera, drawing passes, interaction, links, test API `window.__app` |
 | `workspace.css`, `device.css`, `fonts.css` | Layout, adaptations, embedded Archivo and Red Hat Mono (OFL) |
@@ -86,11 +93,14 @@ You need Node 22 or newer and Chrome, Chromium or Edge. Run one browser suite at
 ```sh
 node checks/check-data.mjs data.js --cite-file index.html --release
 node checks/check.mjs . checks/smoke.json out/smoke
-node checks/gate/matrix.mjs --states checks/gate/states.json --links "#part=saddle&apart=1;#part=tf&apart=1&step=2;#hide=vessel&cut=0&theme=dark;#explode=1" > out/gate.json
+node checks/check.mjs . checks/parity.json out/parity
+node checks/gate/matrix.mjs --states checks/gate/states.json --links "#part=saddle&apart=1;#part=tf&apart=1&step=2;#part=tf&apart=1&sheets=upper-half,upper-belts;#hide=vessel&cut=0&theme=dark;#explode=1;#install=kit;#install=tf-01" > out/gate.json
 node checks/check.mjs . out/gate.json out/gate
 node checks/pack.mjs
 node checks/check.mjs . checks/offline.json out/offline
 ```
+
+`parity.json` tests the features that every machine of the hub shares. Its three files come from the hub's workbench, so do not edit them here.
 
 Add `--quick` to the matrix command for a short run. In Windows PowerShell 5.1, write the matrix output with `| Out-File -Encoding ascii out/gate.json`. `node hub/render.mjs` makes the hub pictures again. It also needs Python with Pillow.
 
