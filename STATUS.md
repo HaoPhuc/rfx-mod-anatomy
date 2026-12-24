@@ -7,7 +7,7 @@ Date: 2026-12-24. This file is for whoever continues the work.
 - Page, data, checks, README, AGENTS, packed file `RFX-mod.html`, hub entry and hub pictures.
 - An independent source review. Its 13 corrections are in the page and in the research notes.
 - A hands-on review of the running page. Its ten viewer bugs are fixed. `checks/viewer.js` guards them: the old viewer fails 17 of its checks.
-- The features that all machines of the hub share: sheets beside the part, magnifier, zoom to a sub-part, the Lawson tab and the Install view. They are on the branch `feature-parity`, not merged.
+- The features that all machines of the hub share: sheets beside the part, magnifier, zoom to a sub-part, the Lawson tab and the Install view. Merged into `main` and live at https://rfx-mod-anatomy.vercel.app since 2026-12-24.
 
 ## Last check counts
 
@@ -19,4 +19,4 @@ Date: 2026-12-24. This file is for whoever continues the work.
 ## Left
 
 - Not tested: Firefox, Safari, a real phone, voice and hand input, printed Install sheets.
-- Merging `feature-parity` into `main`, which is live, and publishing it. In `hub/hub-entry.json`, `url`, `href` and `repo` follow the published address.
+- `href` and `repo` in `hub/hub-entry.json` do not hold the published addresses yet.
